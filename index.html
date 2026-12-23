@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101015"><title>Blind XI · Football Auction</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffdc39;--panel:#1a1922;--line:#33313e;--muted:#aaa8b9;--heavy:Impact,Haettenschweiler,'Arial Narrow',sans-serif}
+body{margin:0;background:radial-gradient(ellipse 60% 80% at 50% 24%,#22183755,transparent),#0e0e14;color:#faf9ff;font:16px/1.4 "Segoe UI",Arial,sans-serif;min-height:100vh}
+button,input{font:inherit;color:inherit}button{background:none;border:none;cursor:pointer;border-radius:10px;padding:0;display:inline-flex;gap:9px;align-items:center;justify-content:center;font-weight:600;font-size:.91rem;transition:filter .18s,background .16s,transform .15s}
+button:disabled{cursor:default;opacity:.47}button:hover:not(:disabled){filter:brightness(1.2)}button:active:not(:disabled){transform:scale(.97)}button:focus-visible,input:focus{outline:2px solid white;outline-offset:3px}
+[hidden]{display:none!important}
+.ico{width:19px;height:19px;flex-shrink:0}
+header{background:#121218;border-bottom:1px solid #2a2934}
+nav,main{width:min(1340px,93%);margin:auto}
+nav,.top,.identity,.teamname,.budget,.tools,.top>div,.formation,.dialogtop,#bottom,.budget span,.room{display:flex;align-items:center}
+nav,.top,.budget,.dialogtop,#bottom{justify-content:space-between}
+nav{height:clamp(68px,8.3vh,86px)}.brand{display:flex;align-items:center;font:2.15rem/1 var(--heavy);letter-spacing:.4px;transform:skewX(-10deg);-webkit-text-stroke:.65px}
+.brand svg{margin-right:9px;transform:skewX(10deg);width:48px}.brand span{color:var(--gold);margin-left:5px}
+.tools{gap:14px}.plain{padding:7px;color:#dcdae7}.square,.code{height:42px;min-width:43px;background:#1d1c25;border:1px solid #393844}
+.square:hover,.code:hover,.plain:hover,#bottom button:hover{background:#292835}
+.yellow{background:var(--gold);color:#17140c;padding:0 20px;height:43px;font-weight:750}
+.yellow:hover:not(:disabled){filter:brightness(1.07)}.yellow:disabled{opacity:1;background:#ffdb42;color:#413619}
+.top{margin:clamp(18px,3.5vh,38px) 0 clamp(17px,2.6vh,28px)}.top>div{gap:16px}
+h1,h2,.position,.reveal strong,.result strong{margin:0;line-height:1.12;font-family:var(--heavy);font-weight:400;text-transform:uppercase;letter-spacing:.65px}
+h1{font-size:clamp(2.1rem,3.1vw,2.85rem);transform:skewX(-8deg)}
+#role,.number,.skip,.code{display:inline-flex;align-items:center}
+#role{background:#332d1c;border:1px solid #645326;color:var(--gold);gap:7px;border-radius:7px;font-size:.86rem;padding:5px 10px;font-weight:600}
+#role .ico,.code .ico{width:16px;height:16px}
+.code{font-weight:500;color:#b9b7c6;padding:0 14px;gap:12px;height:39px}.code b{color:white;letter-spacing:1.6px;font-size:.99rem}.join{color:#bbb9c9}
+#arena{display:grid;grid-template-columns:1fr 1.42fr 1fr;gap:clamp(14px,1.6vw,25px)}
+section{min-width:0;border-radius:20px;border:1px solid var(--line);overflow:hidden;background:var(--panel);box-shadow:0 10px 26px #0001}
+.t0{--team:#a476ff;--light:#ccacff;--shade:#5825bf;--rgb:157,102,255}
+.t1{--team:#39ddbe;--light:#89ffed;--shade:#007e72;--rgb:40,224,189}
+.team{display:flex;flex-direction:column;padding:0 clamp(13px,1.45vw,22px);background:linear-gradient(160deg,rgba(var(--rgb),.095),transparent 32%),#191921}
+.identity{gap:13px;padding:clamp(17px,2.5vh,28px) 0 clamp(14px,2.3vh,24px);border-bottom:1px solid #ffffff17}
+.crest{width:clamp(41px,3.6vw,54px);flex-shrink:0}
+.teamname{font-size:clamp(1.14rem,1.55vw,1.42rem);font-weight:720;gap:7px;letter-spacing:-.45px;overflow-wrap:anywhere;line-height:1.2}
+.edit{color:var(--muted);padding:4px}.edit .ico{width:15px;height:15px}
+small{font-size:.87rem;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:5px}
+small .ico{width:16px;height:16px}
+.budget{padding:clamp(10px,1.8vh,19px) 0}.budget span{gap:8px;color:#cac8d7;font-size:.93rem}
+.budget b{font-family:var(--heavy);font-weight:400;font-size:1.65rem;color:var(--team);letter-spacing:.55px}
+.pitch{position:relative;flex:1;min-height:355px;overflow:hidden;border-radius:12px;border:1.5px solid rgba(var(--rgb),.245);background:repeating-linear-gradient(0deg,#ffffff04 0%,#ffffff04 10%,#00000005 10%,#00000005 20%),radial-gradient(ellipse at center,rgba(var(--rgb),.12),rgba(var(--rgb),.048)),#13131e}
+.lines{width:100%;height:100%;position:absolute;inset:0;color:rgba(var(--rgb),.21)}
+.slot{position:absolute;width:25%;display:flex;flex-direction:column;gap:2px;transform:translate(-50%,-50%);font-size:.8rem;color:#f4f2fc;font-weight:650;text-shadow:0 1px 4px #111}
+.slot:active:not(:disabled){transform:translate(-50%,-50%)}
+.slot span{max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.slot.filled span{padding:2px 5px;background:#11121ddd;border-radius:4px}.shirt{width:clamp(35px,3.22vw,48px);filter:drop-shadow(0 3px 5px #0004)}
+.s0,.s2{top:18%}.s1{top:11%}.s0,.s3{left:18%}.s1,.s4,.s10{left:50%}.s2,.s5{left:82%}.s3,.s5{top:40%}.s4{top:47%}.s6,.s9{top:63%}.s6{left:13%}.s7,.s8{top:70%}.s7{left:37%}.s8{left:63%}.s9{left:87%}.s10{top:89%}
+.formation{height:clamp(47px,6.6vh,66px);color:#dbdbe7;gap:10px;width:100%;justify-content:start;letter-spacing:1px}
+.formation .ico{color:var(--team);width:22px;height:22px}.formation span{margin-left:auto;color:#bfbccb;font-weight:500;letter-spacing:0;font-size:.87rem}
+.lot{position:relative;display:flex;flex-direction:column;border-color:#484254}
+.photo{position:relative;isolation:isolate;background:#231743 url(stadium.jpg) center 20%/cover;min-height:clamp(172px,24vh,255px);display:flex;align-items:center;justify-content:center;flex:1}
+.photo:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 56%,#1818205c 76%,var(--panel) 100%);z-index:-1}
+.number,.skip{position:absolute;top:15px;line-height:1.2;border:1px solid #ffffff32;background:#101017b8;padding:7px 11px;border-radius:7px;font-size:.81rem;gap:5px;font-weight:650}
+.number{left:16px;letter-spacing:1px}.number em{color:#c4bfd1;font-style:normal}
+.skip{right:16px}.skip .ico{width:15px;height:15px}
+.mystery{font:clamp(3.6rem,8vh,5.2rem)/1 var(--heavy);transform:translateY(-7%) skewX(-7deg);color:white;text-shadow:0 0 25px #b19aff55}
+.position{position:absolute;bottom:4%;font-size:clamp(1.65rem,3.6vh,2.5rem);transform:skewX(-7deg);letter-spacing:1.1px;text-shadow:0 2px 12px black}
+.deck{padding:clamp(10px,1.8vh,20px) clamp(16px,1.65vw,26px) clamp(15px,2.45vh,26px)}
+.hints{display:grid;gap:10px}.hint{background:#24232f;border:1px solid #353442;border-radius:11px;display:flex;align-items:center;gap:13px;padding:clamp(10px,1.5vh,16px) 15px}
+.bulb{color:#c29dff;background:#3c3057;width:35px;height:35px;display:grid;place-items:center;border-radius:10px;flex-shrink:0}
+label{display:block;font-size:.76rem;letter-spacing:1.3px;text-transform:uppercase;color:#c39fff;font-weight:750}
+p{margin:0}.hint p{font-size:1rem;line-height:1.35;color:#f0eff7;margin-top:3px}
+.value{display:flex;align-items:center;gap:16px;text-align:center;margin:clamp(12px,2vh,23px) 0}
+.value:before,.value:after{content:"";height:1px;background:#373542;flex:1}
+.value label{color:#bbb8c8}.value strong{font:clamp(2rem,4.4vh,2.9rem)/1.16 var(--heavy);display:block;letter-spacing:1px;margin-top:3px}
+.value span{color:var(--team);font-size:.88rem;font-weight:650}
+.offers,.sell{display:flex;gap:11px}
+.offer{border:1px solid rgba(var(--rgb),.5);background:rgba(var(--rgb),.125);color:var(--team);flex:1;padding:9px 12px;min-height:clamp(45px,5.8vh,56px);justify-content:space-evenly;flex-wrap:wrap;gap:4px 8px;overflow-wrap:anywhere}
+.offer:hover:not(:disabled){background:rgba(var(--rgb),.21)}.offer b{font-weight:750;white-space:nowrap}
+.sell{margin-top:12px}.sell .yellow{flex:1;font-size:1rem}.sell button{height:clamp(45px,6vh,56px)}.sell .square{width:14%;background:#292834}
+#bottom{margin:12px auto 22px;gap:4px}#bottom button{color:#b7b5c7;padding:9px 7px;font-weight:500}#bottom small{margin:0;min-width:24px;height:22px;justify-content:center;background:#292833;border-radius:6px}
+.revealed:before{background:linear-gradient(#17171f44,#17171fcf 58%,var(--panel))}
+.reveal{text-align:center;margin-top:8px;text-shadow:0 2px 12px #000}.reveal strong{font-size:clamp(1.5rem,2.6vw,2.35rem)}
+.reveal label,.result>.ico{color:var(--gold)}.revealed .position{font-size:1.2rem;color:#dcd3ef}
+.result{text-align:center}.result>.ico{display:block;margin:6px auto;width:35px;height:35px}.result strong{font-size:2rem}.result p{color:var(--team);display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.wait{text-align:center;color:var(--muted);margin:14px auto 0}
+dialog{background:#1c1b25;border:1px solid #423e50;width:min(440px,93vw);padding:24px;color:white;border-radius:18px;box-shadow:0 16px 60px #0008}
+dialog::backdrop{background:#05050bba;backdrop-filter:blur(6px)}h2{font-size:1.9rem}.dialogtop{margin-bottom:18px}
+dialog p{margin:12px 0;color:#cac8d7;line-height:1.5}dialog b{color:white}dialog button:not(.plain),input{width:100%;margin-top:10px}input{padding:12px;border-radius:9px;border:1px solid #4b4859;background:#111118}
+.item{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:12px;align-items:center;font-weight:600}.item b{width:34px;color:var(--team)}.item div{flex:1;overflow-wrap:anywhere}.item small{font-weight:400}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#f7f6ff;color:#15141c;padding:12px 20px;border-radius:12px;display:none;box-shadow:0 4px 26px #0005;z-index:8}#toast.show{display:block}
+dialog .code{font-size:1.45rem;letter-spacing:3px;height:54px;color:var(--gold)}.status{font-size:.88rem;color:var(--muted)}
+@media(max-height:800px) and (min-width:901px){.top{margin:14px 0}nav{height:62px}.photo{min-height:155px}.hint{padding:8px 12px}.hint p{line-height:1.25}.value{margin:10px 0}.pitch{min-height:336px}.deck{padding:9px 17px 16px}.shirt{width:38px}.sell{margin-top:9px}.offer,.sell button{min-height:42px;height:auto}.position{font-size:1.65rem}.mystery{font-size:3.3rem}}
+@media(max-width:1120px){nav,main{width:96%}#arena{gap:12px;grid-template-columns:1fr 1.55fr 1fr}.identity{gap:8px}.offer{font-size:.86rem;padding:9px 5px}.hint{padding:10px}.team{padding:0 12px}}
+@media(max-width:900px){nav,main{width:94%;max-width:700px}#arena{grid-template-columns:1fr 1fr;gap:16px}.lot{grid-area:1/1/2/3}.photo{min-height:clamp(170px,41vw,265px)}.mystery{font-size:3.7rem}.shirt{width:39px}.top{margin:18px 0}.top>div{gap:9px}.code span{display:none}.tools{gap:7px}.brand{font-size:1.75rem}.brand svg{width:40px}.hint{padding:10px 14px}.value{margin:13px 0}.deck{padding-top:10px}.offer{font-size:.95rem}.tools .plain span{display:none}}
+@media(max-width:610px){.tools .yellow{padding:0 11px;font-size:.85rem}.square,.tools .yellow{height:38px;min-width:36px}.tools .plain{padding:4px}.brand{font-size:1.45rem}.brand svg{width:34px;margin-right:5px}h1{font-size:1.7rem}.top{flex-wrap:wrap;gap:10px}.top>div{width:100%;justify-content:space-between}.room{flex-direction:row-reverse}.code span{display:inline}.code{height:30px;border:none;background:none;padding:0;gap:7px;font-size:.84rem}.join{padding:2px 0}.top{margin:14px 0 10px}.deck{padding:10px 12px 14px}.hint{gap:10px;padding:9px}.hint p{font-size:.94rem}.photo{min-height:165px}.offers{gap:7px}.offer{font-size:.875rem}#arena{grid-template-columns:1fr}.lot{grid-area:auto;grid-row:1}.pitch{min-height:410px}.team{padding:0 17px}.identity{padding:16px 0}.shirt{width:43px}.number,.skip{font-size:.75rem;padding:6px 8px;top:12px}.number{left:12px}.skip{right:12px}#bottom button{font-size:.81rem;gap:5px}.position{font-size:1.6rem}#role{font-size:.8rem}.value strong{font-size:2rem}.sell button{height:45px}}
+@media(max-width:380px){.tools .yellow .ico{display:none}.brand svg{width:29px}.tools{gap:4px}.hint .bulb{display:none}}
+.mobileMoney{display:none}
+.mode{color:inherit;font-size:inherit;gap:6px}
+.yellow.wide{width:100%;font-size:1rem;height:48px}
+.duel{text-align:center;overflow-wrap:anywhere}
+.duel [role=status]{font-weight:700;color:var(--team);margin:0 0 10px}
+.duel .offers button{font-size:1rem;height:47px}
+.duel .offers .yellow{flex:1}
+.duel .pass{background:#302e3b;border:1px solid #565061;width:32%}
+.duel .offers button:disabled{opacity:.55}
+.duel p{margin-top:10px;font-size:.89rem;color:#c6c3d4}
+#editBudget,.customBid{background:#292836;border:1px solid #494658;color:#f4f2fb;display:flex;align-items:center;gap:7px;white-space:nowrap}
+#editBudget{min-height:39px;padding:0 13px}
+#editBudget .ico,.customBid .ico{width:16px;height:16px}
+#editBudget .ico{color:var(--gold)}
+.duel .offers .pass{width:21%}
+.duel .offers .customBid{padding:0 15px;font-size:.94rem}
+.duel .offers .yellow{padding:0 10px;white-space:nowrap}
+.manualOffer{display:flex;flex-direction:column;flex:1;gap:7px;min-width:0}
+.manualOffer .customBid{height:38px;font-size:.88rem}
+.manualOffer .customBid .ico{color:var(--team)}
+.amountField{display:flex;align-items:center;gap:5px;border:1px solid #494658;background:#111118;margin:10px 0 6px;padding:8px 15px;border-radius:10px;color:#c4bfcd;font-weight:650;font-size:1.45rem}
+.amountField:focus-within{border-color:var(--gold)}
+.amountField input{margin:0;border:0;outline:0;padding:4px 0;min-width:0;font-size:1.6rem;text-align:center;color:white;font-weight:750;appearance:textfield}
+.amountField input::-webkit-inner-spin-button{appearance:none}
+#moneyForm .range{color:#cecad8;font-size:.87rem;margin:0 0 14px}
+#moneyForm button:disabled{opacity:.5}
+#moneyError{color:#ffab9f;font-size:.94rem}
+@media(max-width:1120px){.top>div{gap:8px}.duel .offers .customBid{padding:0 9px}.duel .offers{gap:7px}}
+@media(max-width:760px){.top{flex-wrap:wrap;gap:10px}.top>div{width:100%;justify-content:space-between}.room{flex-direction:row-reverse}.room .code span{display:none}#editBudget{font-size:.84rem;min-height:33px;padding:0 8px}.room .join{font-size:.84rem}}
+@media(max-width:430px){.duel .offers .customBid{padding:0 9px}.duel .offers .customBid .ico{display:none}.duel .offers button,.duel .offers .customBid{font-size:.88rem}.room .code{gap:4px}.room .code b{font-size:.86rem}.room .code .ico{width:14px}}
+@media(max-width:365px){#editBudget .ico,.manualOffer .customBid .ico{display:none}.duel .offers{flex-wrap:wrap}.duel .offers .pass{flex:1 0 100%}.manualOffer .customBid{font-size:.8rem}}
+#role{overflow-wrap:anywhere;max-width:48%}
+.hints{gap:8px}
+.hint{padding:9px 12px;gap:11px}
+.covered{width:100%;min-height:45px;text-align:left;padding:9px 15px;border:1px solid #7354a0;background:#322646;color:#dfcaff;gap:12px;font-size:.91rem}
+.covered .ico{margin:0 5px}.covered b{margin-left:auto;font-size:.84rem}
+.covered:disabled{opacity:1;color:#aaa7bc;background:#21212b;border-color:#343440}
+.covered:disabled b{font-weight:500;color:#a8a6b9}
+.hint:nth-child(2) label,.hint:nth-child(2) .bulb{color:#68e5cb}
+.hint:nth-child(2) .bulb{background:#1c403f}
+.hint:nth-child(3) label,.hint:nth-child(3) .bulb{color:#ffdc61}
+.hint:nth-child(3) .bulb{background:#493b24}
+@media(max-width:500px){.covered{gap:6px;padding:8px;font-size:.84rem}.covered b{font-size:.79rem}.hint{padding:8px 10px}}
+@media(max-width:355px){.covered .ico{display:none}}
+@media(max-width:900px){.mobileMoney{display:flex;justify-content:space-around;gap:8px;margin-bottom:8px;font-size:.83rem;text-align:center;font-weight:600;overflow-wrap:anywhere}.mobileMoney span{color:var(--team)}}
+.brand,h1,h2,.position,.mystery,.reveal strong,.result strong,.budget b,.value strong{font-weight:900;font-synthesis:none}
+@media(max-width:500px){.reveal strong{font-size:1.26rem}.result strong{font-size:1.6rem}.brand{letter-spacing:-.5px}}
+
+/* Larger rooms retain the auction card and full-size team pitches. */
+.t2{--team:#ff9e53;--light:#ffd1a1;--shade:#ac4d12;--rgb:255,158,83}
+.t3{--team:#59a6ff;--light:#b1d8ff;--shade:#2159b6;--rgb:89,166,255}
+#arena.multiplayer{grid-template-columns:repeat(2,minmax(0,1fr))}
+#arena.multiplayer .lot{grid-area:auto;grid-row:1;grid-column:1/-1;width:min(100%,680px);justify-self:center}
+#arena.multiplayer .team{min-width:0}
+#arena.multiplayer .mobileMoney{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px;font-size:.83rem;font-weight:600}
+#arena.multiplayer .mobileMoney span{color:var(--team)}
+#hostForm select{width:100%;font:inherit;color:inherit;background:#181720;border:1px solid #4c4959;border-radius:9px;padding:12px;margin-bottom:12px}
+@media(min-width:1121px){
+ #arena.multiplayer.players3{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #arena.multiplayer.players4{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #arena.multiplayer .shirt{width:38px}
+}
+@media(max-width:610px){#arena.multiplayer{grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body>
+<header><nav><div class="brand"><svg viewBox="0 0 58 48" width="52" aria-hidden="true"><g fill="#ffdf37"><path d="M0 12H23L17 18H6ZM4 23H15L14 29H8ZM9 34H16L20 39H13Z"/><circle cx="35" cy="24" r="21"/></g><path fill="#131318" d="M27 21L36 15L44 21L41 31H30ZM30 6L37 9L44 6L36 4ZM16 22L23 18L24 10L18 15ZM22 38L23 30L16 27L19 35ZM32 43L37 37L44 40L39 44ZM54 30L49 24L52 16L55 23Z"/><path d="M36 7V16M20 16L30 22M21 34L31 29M38 28L39 40M41 23L51 21" stroke="#131318" stroke-width="2.4"/></svg>BLIND<span>XI</span></div>
+<div class="tools"><button data-act="help" class="plain" aria-label="How to play">~help~<span>How to play</span></button><button id="sound" class="square" data-act="sound" aria-label="Toggle sound"></button><button class="yellow" id="invite" data-act="invite">~invite~<span>Invite friends</span></button></div></nav></header>
+<main><div class="top"><div><h1>Auction room</h1><span id="role"></span></div><div class="room"><button id="editBudget" data-act="setBudget" hidden>~edit~ Edit budget</button><button data-act="join" class="plain join">Join room</button><button class="code" data-act="copy" title="Copy room code"><span>Room code</span><b id="code"></b>~copy~</button></div></div>
+<div id="arena"></div><div id="bottom"></div></main>
+<dialog id="modal"></dialog><div role="status" id="toast"></div>
+<script>// Position, name, estimated peak, three clues, era, draw category
+const defenders = [
+  ["GK","Gianluigi Buffon",96,"His mother was a national champion in the discus throw.","Moved from Parma to Turin for a world-record fee for a keeper.","Won the 2006 World Cup with Italy, conceding just twice.","classic","legend"],
+  ["GK","Peter Schmeichel",95,"Borrowed his spread-eagle blocking technique from handball.","Left Manchester United for Sporting CP, then returned to Manchester in blue.","Captained United in the 1999 Champions League final to complete the treble.","classic","legend"],
+  ["GK","Manuel Neuer",96,"Attended the same school in Gelsenkirchen as Mesut Özil.","Started at Schalke and became famous for defending well outside his box.","Won the Golden Glove as Germany lifted the 2014 World Cup.","classic","legend"],
+  ["GK","Petr Čech",92,"A broken leg at ten helped end his days as a winger.","Moved from Rennes to Chelsea, then crossed London to Arsenal.","Saved a Robben penalty in extra time as Chelsea won the 2012 Champions League.","classic","legend"],
+  ["GK","Alisson Becker",92,"His older brother Muriel also kept goal for Internacional.","Joined Liverpool from Roma after facing them in a European semi-final.","Won the Premier League Golden Glove and Champions League in 2019.","modern","great"],
+  ["GK","Fabien Barthez",87,"Later competed in the 24 Hours of Le Mans as a racing driver.","The bald Frenchman joined Manchester United from Monaco.","Kept a clean sheet against Brazil in the 1998 World Cup final.","classic","great"],
+  ["GK","Joe Hart",84,"Spent two years in Worcestershire’s youth cricket squads.","Manchester City sent him to Torino on loan after Guardiola arrived.","Won four Premier League Golden Gloves, including three in a row.","classic","solid"],
+  ["GK","Jordan Pickford",84,"His loan spells took him to both Darlington and Alfreton Town.","Signed for Everton from Sunderland after the Black Cats went down.","Saved two spot kicks for England in the Euro 2020 final shootout.","modern","solid"],
+  ["RB","Cafu",95,"Failed nine trials as a youngster before breaking through in São Paulo.","Played for Roma and AC Milan and often overlapped on Brazil’s right flank.","Played in three straight World Cup finals and captained Brazil to the 2002 title.","classic","legend"],
+  ["RB","Philipp Lahm",94,"Worked as a ball boy at Munich’s Olympic Stadium.","Guardiola moved this two-footed Bayern full-back into midfield.","Captained Germany to the 2014 World Cup.","classic","legend"],
+  ["RB","Dani Alves",93,"Grew up helping on his family’s farm near Juazeiro.","Moved from Sevilla to Barcelona and often combined with Messi on the right.","Won three Champions League titles with Barcelona.","classic","legend"],
+  ["RB","Kyle Walker",88,"Had a teenage loan spell at Northampton Town.","Went in goal for Manchester City against Atalanta after a red card.","Won six Premier League titles under Pep Guardiola.","modern","great"],
+  ["RB","Trent Alexander-Arnold",89,"His name came out of a school draw for a half-term training camp.","Came through Liverpool’s academy and took corners from the right.","Set up Origi’s winner against Barcelona on the way to the 2019 European title.","modern","great"],
+  ["RB","Achraf Hakimi",89,"His mother cleaned houses and his father was a street vendor in Spain.","Had a loan spell at Dortmund before moving from Real Madrid to Inter.","Chipped in the shootout winner as Morocco knocked Spain out of the 2022 World Cup.","modern","great"],
+  ["RB","Reece James",86,"Wore the captain’s armband on the final day of a loan spell at Wigan.","His younger sister also played for Chelsea and England.","Started Chelsea’s 2021 Champions League final win and later became club captain.","modern","great"],
+  ["RB","José Bosingwa",81,"Was born in what was then Zaire and represented Portugal.","Joined Chelsea from Porto and later moved across London to QPR.","Won the Champions League with Porto in 2004 and started Chelsea’s 2012 final win.","classic","solid"],
+  ["LB","Roberto Carlos",95,"Worked in a factory at the age of twelve to help support his family.","Moved from Inter to Real Madrid and was known for thunderous free kicks.","Won three Champions League titles with Madrid and the 2002 World Cup with Brazil.","classic","legend"],
+  ["LB","Ashley Cole",92,"Scored once during a short loan at Crystal Palace in 2000.","Switched from Arsenal to Chelsea in a deal that sent Gallas the other way.","Was an Arsenal Invincible and lifted the FA Cup seven times.","classic","legend"],
+  ["LB","Andy Robertson",88,"A youth academy let him go at fifteen because of his slight build.","Came to Liverpool from Hull and formed a full-back pairing with Trent.","Captained Scotland at Euro 2020 and won the Premier League with Liverpool.","modern","great"],
+  ["LB","Patrice Evra",88,"The son of a diplomat, he began his professional career in Sicily.","Moved from Monaco to Manchester United before joining Juventus.","Won five Premier League titles under Sir Alex Ferguson.","classic","great"],
+  ["LB","Marcelo",92,"His grandfather sold a car to help cover his bus fares to training.","Came from Fluminense to succeed another Brazilian on Madrid’s left flank.","Won five Champions League titles and captained Real Madrid in the 2021–22 season.","classic","legend"],
+  ["LB","Jordi Alba",89,"Passed through Cornellà after being released by his childhood academy.","Played for Valencia before returning to Barcelona, then joined Inter Miami.","Scored Spain’s second goal in the 4–0 win over Italy in the Euro 2012 final.","classic","great"],
+  ["LB","Theo Hernández",88,"His father and his older brother both played for Atlético Madrid.","Left Real Madrid for AC Milan and often drove forward from deep.","Scored France’s opening goal against Morocco in the 2022 World Cup semi-final.","modern","great"],
+  ["CB","Franz Beckenbauer",97,"A slap from a youth opponent changed which Munich club he joined.","Made the sweeper role famous at Bayern before moving to New York Cosmos.","Won the World Cup as West Germany’s captain in 1974 and coach in 1990.","classic","legend"],
+  ["CB","Paolo Maldini",97,"Asked to play at right-back when called off the bench at Udinese aged 16.","Played at left-back and centre-back for just one senior club in Milan.","Won five European Cups with AC Milan, lifting the last two as captain.","classic","legend"],
+  ["CB","Fabio Cannavaro",94,"Was a ball boy at the San Paolo during Maradona’s time in Naples.","Played for Parma, Inter and Juventus before moving to Real Madrid.","Captained Italy to the 2006 World Cup and won that year’s Ballon d’Or.","classic","legend"],
+  ["CB","Carles Puyol",92,"Played in goal because none of his brother’s older friends wanted to.","The long-haired Barcelona captain handed his armband to Abidal at Wembley.","Headed Spain past Germany in the 2010 World Cup semi-final.","classic","legend"],
+  ["CB","William Saliba",88,"Was coached as a boy by Kylian Mbappé’s father in Bondy.","Had loans at Nice and Marseille before partnering Gabriel at Arsenal.","Made the Euro 2024 Team of the Tournament with France.","modern","great"],
+  ["CB","Virgil van Dijk",94,"Washed dishes as a teenager and spent his first wages on driving lessons.","Played for Celtic and Southampton before moving to Anfield.","Beat Messi and Ronaldo to UEFA Men’s Player of the Year in 2019.","modern","legend"],
+  ["CB","Sergio Ramos",93,"A horse he owned won a world title in Seville in 2018.","Started at Sevilla, played right-back for Spain and later captained Real Madrid.","Scored Madrid’s 93rd-minute equaliser in the 2014 Champions League final.","classic","legend"],
+  ["CB","Thiago Silva",92,"A long hospital stay in Moscow almost ended his career in his early twenties.","Captained Paris Saint-Germain before a free transfer to Chelsea.","Lost the 2020 Champions League final with PSG and won it with Chelsea a year later.","classic","great"],
+  ["CB","Vincent Kompany",90,"His father was elected mayor of a Belgian municipality in 2018.","Moved from Anderlecht to Hamburg before spending eleven seasons in Manchester.","Captained Manchester City to four Premier League titles.","classic","great"],
+  ["CB","Pepe",89,"A stranger gave him food at the airport when he first arrived in Portugal.","Moved from Porto to Real Madrid, then returned to Porto after a spell in Turkey.","Was player of the match when Portugal won the Euro 2016 final.","classic","great"],
+  ["CB","Harry Maguire",83,"Followed England in France as a fan at Euro 2016.","Moved from Leicester to Manchester United for a record fee for a defender.","Headed England into the lead against Sweden in the 2018 World Cup quarter-final.","modern","solid"],
+  ["GK","Caoimhín Kelleher",82,"Played up front for a youth club in Cork before switching positions.","Often deputised for Alisson in Liverpool’s cup games under Klopp.","Scored Liverpool’s winning penalty against Chelsea in the 2022 League Cup final.","modern","solid"],
+  ["GK","Oliver Kahn",95,"His father was born in Latvia before moving to Germany.","Left Karlsruhe for Bayern Munich and spent 14 years there.","Became the first goalkeeper to win the World Cup Golden Ball in 2002.","classic","legend"],
+  ["RB","Maicon",90,"His father coached him as a boy in Criciúma and moved him to the right flank.","Wore No. 13 at Inter after arriving from Monaco in 2006.","Won the treble with Inter and scored from a tight angle for Brazil at the 2010 World Cup.","classic","great"],
+  ["RB","Dani Carvajal",90,"As a boy, he helped Alfredo Di Stéfano lay the first stone of a new training complex.","Spent a season at Bayer Leverkusen before returning to his boyhood club in Madrid.","Headed in the opener against Dortmund to win his sixth Champions League in 2024.","modern","great"],
+  ["LB","Andreas Brehme",91,"Giovanni Trapattoni moved him out wide after he had played in midfield in Germany.","Joined Inter from Bayern and played alongside fellow Germans Matthäus and Klinsmann.","Scored the penalty that won West Germany the 1990 World Cup against Argentina.","classic","legend"],
+  ["LB","Gianluca Zambrotta",89,"His first Serie A appearances came with Bari after starting his career at Como.","Played on both flanks for Italy and moved from Juventus to Barcelona in 2006.","Scored the opener against Ukraine on Italy’s way to lifting the 2006 World Cup.","classic","great"],
+  ["LB","João Cancelo",89,"Joined Benfica’s academy from Barreirense in 2008.","Played on both sides of defence for Guardiola and went on loan to Bayern and Barcelona.","Won league titles in Italy with Juventus and in England with Manchester City.","modern","great"],
+];
+
+// Position, name, estimated peak, three clues, era, draw category
+const midfield = [
+  ["CM","Zinedine Zidane",98,"A club president gave him a red Renault Clio for his first league goal.","Moved from Juventus to Real Madrid and wore No. 5 in Spain.","Scored two headers in the 1998 World Cup final and won that year’s Ballon d’Or.","classic","legend"],
+  ["CM","Xavi Hernández",96,"His family helped persuade him to turn down a move to AC Milan as a teenager.","Played alongside Busquets and Iniesta before leaving Barcelona for Al Sadd.","Won four Champions Leagues with Barça and coached them to the 2023 La Liga title.","classic","legend"],
+  ["CM","Andrés Iniesta",96,"Left his village of Fuentealbilla to live at a football academy at 12.","Left Barcelona for Vissel Kobe after spending his entire senior career in Spain.","Scored Spain’s extra-time winner in the 2010 World Cup final.","classic","legend"],
+  ["CM","Luka Modrić",96,"As a boy, he dribbled around parked cars outside a hotel his family lived in.","Moved from Dinamo Zagreb to Tottenham, then to Real Madrid.","Won the World Cup Golden Ball and the Ballon d’Or in 2018.","classic","legend"],
+  ["CM","N’Golo Kanté",92,"Studied accountancy and used a kick scooter to get to training.","Joined Leicester from Caen, then signed for Chelsea a year later.","Won consecutive Premier League titles with Leicester in 2016 and Chelsea in 2017.","modern","great"],
+  ["CM","Andrea Pirlo",94,"Devoted a chapter of his autobiography to studying Juninho’s free kicks.","Left AC Milan for Juventus on a free transfer and played as a deep playmaker.","Won the 2006 World Cup and scored a Panenka against England at Euro 2012.","classic","legend"],
+  ["CM","Gennaro Gattuso",86,"Beckham and Ronaldinho attended the opening of his fish shop.","Played for Rangers as a teenager and later did the tackling beside Pirlo at Milan.","Won two Champions Leagues with AC Milan and the 2006 World Cup with Italy.","classic","great"],
+  ["CM","Toni Kroos",94,"His younger brother helped Union Berlin win promotion to the Bundesliga.","Left Bayern for Real Madrid just after the 2014 World Cup.","Won six Champions League titles and scored twice in Germany’s 7–1 win over Brazil.","classic","legend"],
+  ["CM","Rodri",94,"Lived in university halls as a top-flight pro and bought a used Opel Corsa.","Joined Manchester City from Atlético and anchored Guardiola’s midfield.","Scored the only goal in the 2023 Champions League final and won the 2024 Ballon d’Or.","modern","great"],
+  ["CM","Kevin De Bruyne",95,"As a teen, he lost his place with a host family for being too quiet.","Left Chelsea for Wolfsburg before returning to England with Manchester City.","Won consecutive PFA Players’ Player of the Year awards in 2020 and 2021.","modern","legend"],
+  ["CM","Jude Bellingham",91,"His father combined police work with hundreds of goals in non-league football.","His first club, Birmingham City, retired his shirt number when he left for Dortmund.","Won La Liga and the Champions League in his first season with Real Madrid.","modern","great"],
+  ["CM","James Ward-Prowse",82,"His father, a barrister, drove him along the M27 for every training session.","Captained Southampton and later took set pieces for West Ham.","Scored 17 Premier League goals from direct free kicks, one short of Beckham’s total.","modern","solid"],
+  ["CM","Marouane Fellaini",82,"His favourite track event was the 10,000 metres. His dad was a goalkeeper.","Followed David Moyes from Everton to Manchester United and was a target for crosses.","Headed in Belgium’s equaliser in their 2018 World Cup comeback against Japan.","classic","solid"],
+  ["CM","Donny van de Beek",81,"Chose a shirt number in England to honour a former academy teammate.","Scored at Tottenham in a Champions League semi-final before moving to Old Trafford.","Won the Dutch league and cup double with Ajax in 2019.","modern","solid"],
+  ["CM","Sócrates",92,"Came out of retirement at 50 to play for a non-league side in Yorkshire.","The bearded playmaker was a leader of the Corinthians Democracy movement.","Captained Brazil at the 1982 World Cup and scored against both the USSR and Italy.","classic","legend"],
+  ["CM","Jay-Jay Okocha",88,"Inherited his famous nickname from his older brother James.","Played for PSG before bringing his tricks and stepovers to Bolton Wanderers.","Won Olympic gold with Nigeria in 1996 after lifting the Africa Cup of Nations in 1994.","classic","great"],
+  ["CM","Diego Maradona",99,"His childhood team was called Los Cebollitas, or the Little Onions.","Left Barcelona for Naples, where the club later retired his No. 10 shirt.","Captained Argentina to the 1986 World Cup and led Napoli to their first two Serie A titles.","classic","legend"],
+];
+
+// Position, name, estimated peak, three clues, era, draw category
+const forwards = [
+  ["LW","Cristiano Ronaldo",98,"His dad looked after the kits at his first club, Andorinha.","A friendly against Manchester United helped earn him a move from Sporting to Old Trafford.","Won five Ballons d’Or and captained Portugal to their first European title.","classic","legend"],
+  ["LW","Neymar",95,"Spent time on trial in Madrid in 2006, aged just 14.","Left Santos for Barcelona, then joined PSG for a world-record transfer fee.","Scored in the 2015 Champions League final and won Olympic gold with Brazil in 2016.","modern","legend"],
+  ["LW","Ronaldinho",97,"Practised dribbling as a child against a dog called Bombom.","Brought his no-look passes and elastico from PSG to Barcelona, then joined AC Milan.","Won the 2002 World Cup with Brazil and the 2005 Ballon d’Or.","classic","legend"],
+  ["LW","Eden Hazard",92,"His mother played competitive football while pregnant with him.","Moved from Lille to Chelsea and wore No. 7 after signing for Real Madrid.","Won the Premier League twice with Chelsea and scored twice in the 2019 Europa League final.","modern","great"],
+  ["LW","Sadio Mané",90,"Left home in secret at 15 to pursue football in the capital.","Moved from Southampton to Liverpool and then on to Bayern Munich.","Scored the decisive penalty as Senegal won their first Africa Cup of Nations.","modern","great"],
+  ["LW","Son Heung-min",89,"His father once made him do keepy-ups for four hours.","Left Bayer Leverkusen to form a prolific partnership with Harry Kane at Spurs.","Shared the 2021–22 Premier League Golden Boot with Salah on 23 goals.","modern","great"],
+  ["LW","Vinícius Júnior",92,"A futsal coach at Flamengo told him to try again a year later.","Joined Real Madrid from Flamengo and lined up on the left alongside Benzema.","Scored for Real Madrid in both the 2022 and 2024 Champions League finals.","modern","great"],
+  ["LW","Ryan Babel",81,"Recorded Dutch rap verses under the name Rio.","Left Ajax to play under Benítez at Liverpool and later returned to England with Fulham.","Scored as the Netherlands beat Serbia 4–1 in the 2007 European Under-21 final.","classic","solid"],
+  ["RW","Lionel Messi",98,"His grandmother persuaded a coach to let him fill in for a missing child.","Left Barcelona for Paris before joining former teammates at Inter Miami.","Won the 2022 World Cup as captain and claimed an eighth Ballon d’Or in 2023.","classic","legend"],
+  ["RW","Gareth Bale",93,"A schoolteacher banned him from using his stronger foot in games.","Started at Southampton as a left-back, then moved to Spurs and Real Madrid.","Scored twice in the 2018 Champions League final, including a bicycle kick.","classic","legend"],
+  ["RW","Mohamed Salah",94,"Sometimes changed buses five times just to get to training as a teenager.","After a short spell at Chelsea, he played in Italy before returning to England with Liverpool.","Scored 32 league goals and won the Golden Boot in his first season at Liverpool.","modern","legend"],
+  ["RW","Ángel Di María",90,"Helped out in his family’s charcoal business as a boy.","Played for Benfica and Real Madrid before wearing No. 7 at Manchester United.","Scored in Argentina’s victories in both the 2021 Copa América and 2022 World Cup finals.","classic","great"],
+  ["RW","Riyad Mahrez",88,"Borrowed a bicycle to collect his boots before leaving a trial in Scotland.","Joined Leicester from Le Havre and later played on the right for Guardiola.","Won PFA Players’ Player of the Year during Leicester’s 2016 title run.","modern","great"],
+  ["RW","Bukayo Saka",88,"Teachers at Greenford High remember his strong maths and English grades.","Played left-back early in his Arsenal career before settling on the right wing.","Won England men’s Player of the Year twice in a row in 2022 and 2023.","modern","great"],
+  ["RW","Theo Walcott",83,"Wrote a series of children’s football books about a boy called TJ.","Joined Arsenal from Southampton as a teenager and later returned there via Everton.","Scored his first three England goals in one night against Croatia in Zagreb.","classic","solid"],
+  ["RW","Antony",81,"Grew up in a neighbourhood nicknamed Little Hell.","Followed Erik ten Hag from Ajax to Manchester United, then went on loan to Real Betis.","Became the first Manchester United player to score in his first three Premier League games.","modern","solid"],
+  ["ST","Ronaldo Nazário",98,"Bus fares put regular trips to train with Flamengo out of reach as a boy.","Played for both Milan clubs as well as Barcelona and Real Madrid.","Scored both goals in the 2002 World Cup final and took home the Golden Boot.","classic","legend"],
+  ["ST","Thierry Henry",96,"His father criticised his missed chances after he scored all six in a 6–0.","Wenger moved him from the wing to centre-forward after signing him from Juventus.","Won four Premier League Golden Boots and went unbeaten with Arsenal in 2003–04.","classic","legend"],
+  ["ST","Luis Suárez",95,"Dutch scouts discovered him on a trip to watch a different player.","Played for Ajax and Liverpool before joining Messi and Neymar in Barcelona’s front three.","Shared the European Golden Shoe at Liverpool and won it outright at Barcelona.","classic","legend"],
+  ["ST","Erling Haaland",94,"Played both handball and golf growing up.","Scored a Champions League hat-trick for Salzburg before moving to Dortmund.","Scored 36 Premier League goals as Manchester City won the treble in his first season.","modern","great"],
+  ["ST","Jamie Vardy",87,"Made medical splints in a factory while playing part-time football.","Moved directly from non-league Fleetwood to Leicester City.","Scored in 11 straight Premier League matches during Leicester’s title-winning season.","classic","great"],
+  ["ST","Didier Drogba",92,"Studied accountancy while playing second-tier football in Le Mans.","Joined Chelsea from Marseille and often played up front alone under Mourinho.","Scored the equaliser and the winning shootout penalty in the 2012 Champions League final.","classic","legend"],
+  ["ST","Robert Lewandowski",95,"His father was a judo champion and his mother played volleyball.","Moved from Dortmund to Bayern on a free transfer before joining Barcelona.","Scored five goals in nine minutes for Bayern and won the 2020 Champions League.","classic","legend"],
+  ["ST","Miroslav Klose",89,"Trained as a carpenter before turning professional.","Played for Bremen and Bayern before finishing his career at Lazio.","Scored a record 16 men’s World Cup goals and lifted the trophy in 2014.","classic","legend"],
+  ["ST","Rickie Lambert",81,"Worked in a beetroot factory after being released by Blackpool.","Climbed from Bristol Rovers to Southampton, then joined his boyhood club Liverpool.","Scored England’s winner against Scotland with his first touch on his international debut.","classic","solid"],
+  ["ST","Afonso Alves",82,"His first two clubs in Europe were Örgryte and Malmö in Sweden.","Middlesbrough signed him from Heerenveen and he hit a hat-trick against Manchester City.","Finished as the Dutch league’s top scorer with 34 goals in 31 matches in 2006–07.","classic","solid"],
+  ["ST","Pelé",99,"His family called him Dico long before the world knew his football nickname.","Spent most of his career at Santos before bringing crowds to the New York Cosmos.","Won three World Cups with Brazil, scoring twice in the 1958 final aged 17.","classic","legend"],
+  ["ST","Johan Cruyff",98,"His parents ran a greengrocer’s shop near a football stadium in Amsterdam.","Wore No. 14 for the Netherlands and later coached Barcelona’s Dream Team.","Won three straight European Cups with Ajax and three Ballons d’Or.","classic","legend"],
+  ["LW","Kylian Mbappé",96,"His mother played handball professionally in France.","Broke through at Monaco before joining PSG and then Real Madrid.","Won the 2018 World Cup as a teenager and scored a hat-trick in the 2022 final.","modern","great"],
+  ["RW","Lamine Yamal",89,"Forms the last three digits of his neighbourhood’s postcode with his hands.","The left-footed Barcelona winger came through La Masia and plays for Spain.","Became the youngest scorer in Euros history against France on the way to the 2024 title.","modern","great"],
+  ["LW","Franck Ribéry",94,"Won a Turkish Cup in 2005 during a short stay in Istanbul.","Moved from Marseille to Bayern and formed a famous wing partnership with Robben.","Won UEFA’s Best Player in Europe award after Bayern’s 2013 treble.","classic","legend"],
+  ["RW","Arjen Robben",94,"Came out of retirement to play for his first professional club, Groningen.","The Dutch left-footer played for Chelsea and Real Madrid before moving to Munich.","Scored Bayern’s late winner against Dortmund in the 2013 Champions League final.","classic","legend"],
+];
+
+const pool=[...defenders,...midfield,...forwards];
+const layout=['LW','ST','RW','CM','CM','CM','LB','CB','CB','RB','GK']
+const names={GK:'Goalkeeper',RB:'Right back',LB:'Left back',CB:'Centre back',CM:'Midfielder',RW:'Right winger',LW:'Left winger',ST:'Striker'}
+function shuffled(a){
+ a=a.slice()
+ for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+const byName=new Map(pool.map(p=>[p[1],p]))
+const byPos=Object.fromEntries(Object.keys(names).map(pos=>[pos,pool.filter(p=>p[0]===pos)]))
+function scheduled(g){
+ const counts={}
+ return g.order.map((pos,n)=>{
+  if(n<g.log.length)return byName.get(g.log[n].name)||[pos,g.log[n].name,g.log[n].rating]
+  const idx=counts[pos]||0
+  counts[pos]=idx+1
+  return g.bags[pos][idx]
+ })
+}
+function balanced(players){
+ const groups={legend:0,great:0,solid:0}
+ let modern=0
+ for(const p of players){
+  if(!p||p[2]<=80)return false
+  groups[p[7]]++
+  if(p[6]==='modern')modern++
+ }
+ const n=players.length/layout.length
+ return modern>=4*n&&modern<=7*n&&groups.legend>=Math.ceil(2.5*n)&&groups.legend<=6*n&&groups.great>=Math.ceil(2.5*n)&&groups.solid>=n
+}
+function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100){
+ const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false}
+ // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
+ for(let trial=0;trial<600;trial++){
+  for(let pos in names)g.bags[pos]=shuffled(byPos[pos])
+  g.order=['GK',...shuffled(layout.slice(0,-1)),...Array.from({length:teams.length-1},()=>shuffled(layout)).flat()]
+  const picks=scheduled(g)
+  if(!balanced(picks))continue
+  if(trial<100&&teams.some((_,i)=>
+   !['legend','great','solid'].every(k=>picks.slice(i*11,(i+1)*11).some(p=>p[7]===k))))continue
+  return g
+ }
+ // The larger draw has ample reserves and can still play with any valid mix.
+ if(teams.length>2)return g
+ // A fixed, balanced 1v1 reserve also works when randomness is unavailable.
+ const reserve=['Gianluigi Buffon','Jordan Pickford','Cafu','Achraf Hakimi','Theo Hernández','Patrice Evra',
+  'William Saliba','Paolo Maldini','Pepe','Harry Maguire','Rodri','Luka Modrić','Jude Bellingham',
+  'Andrea Pirlo','James Ward-Prowse','Marouane Fellaini','Pelé','Erling Haaland','Lamine Yamal',
+  'Theo Walcott','Vinícius Júnior','Ronaldinho']
+ for(let b of Object.values(g.bags))b.sort((a,b)=>Number(reserve.includes(b[1]))-Number(reserve.includes(a[1])))
+ return g
+}
+// Keep completed transactions in saved rooms. Replace ineligible unsold lots
+// before exposing any hints, and never transfer bids to a different player.
+function upgradeAuction(g){
+ if(g.budget!==undefined)return false
+ g.budget=100
+ g.started=!!(g.log.length||g.bids.length||g.passed!=null)
+ g.bids=g.bids.map((seat,i)=>({seat,price:i+1}))
+ const current=g.order[g.log.length-Number(g.sold)]
+ const previous=g.bags[current][0]
+ if(!g.sold&&!byName.has(previous[1])){
+  g.bids=[];g.passed=null;g.revealed=1
+ }
+ const excluded=new Set(g.log.map(p=>p.name))
+ for(const pos in names){
+  const remaining=g.bags[pos].filter(p=>byName.has(p[1])&&!excluded.has(p[1])).map(p=>byName.get(p[1]))
+  const extras=byPos[pos].filter(p=>!excluded.has(p[1])&&!remaining.includes(p))
+  g.bags[pos]=remaining.concat(shuffled(extras))
+ }
+ if(g.sold)g.bags[current].unshift(previous)
+ g.legacy=g.log.some(p=>p.rating<=80)
+ g.revision++
+ return true
+}
+function redraw(g,pos){
+ const picks=scheduled(g),n=g.log.length,b=g.bags[pos]
+ const slots=g.order.slice(n).filter(p=>p===pos).length
+ // Try unused reserves first. Rotate the skipped card to the bottom.
+ for(let k=slots;k<b.length;k++){
+  picks[n]=b[k]
+  if(!g.legacy&&!balanced(picks))continue
+  const [replacement]=b.splice(k,1)
+  b.push(b[0]);b[0]=replacement
+  return
+ }
+ if(slots>1){b.splice(slots-1,0,b.shift());return}
+ // On a late skip it can be impossible to match the opening distribution
+ // exactly. Keep every tier and both eras represented without blocking play.
+ for(let min=3;min>0;min--){
+  for(let k=1;k<b.length;k++){
+   picks[n]=b[k]
+   if(!['classic','modern'].every(era=>picks.filter(p=>p[6]===era).length>=2*min))continue
+   if(!['legend','great','solid'].every(tier=>picks.filter(p=>p[7]===tier).length>=Math.min(min,tier==='solid'?1:3)))continue
+   const [replacement]=b.splice(k,1)
+   b.push(b[0]);b[0]=replacement
+   return
+  }
+ }
+ b.push(b.shift())
+}
+// Old saved 1v1 rooms stored a single passed seat. New rooms keep all
+// passes for the current lot, including passes made before the first bid.
+function passedSeats(g){
+ return Array.isArray(g.passed)?g.passed:g.passed==null?[]:[g.passed]
+}
+function nextBidder(teams,passed,lead,bid,start){
+ for(let offset=0;offset<teams.length;offset++){
+  const i=(start+offset)%teams.length
+  if(i!==lead&&!passed.includes(i)&&teams[i].open&&teams[i].max>bid)return i
+ }
+ return null
+}
+function teamNames(current,count){
+ const result=current.slice(0,count)
+ const defaults=['Team Alpha','Team Bravo','Team Charlie','Team Delta']
+ while(result.length<count){
+  const name=defaults.find(name=>!result.some(t=>t.toLowerCase()===name.toLowerCase()))
+  result.push(name)
+ }
+ return result
+}
+function view(g){
+ const count=g.log.length, index=count-Number(g.sold),pos=g.order[index]
+ const p=g.bags[pos][0]
+ let teams=g.teams.map((name,i)=>{
+  const players=g.log.filter(x=>x.seat===i)
+  const money=g.budget-players.reduce((t,x)=>t+x.price,0)
+  const open=players.filter(x=>x.pos===pos).length<layout.filter(y=>y===pos).length
+  return {name,players,money,open,max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
+ })
+ const lead=g.bids.at(-1)?.seat
+ const bid=g.bids.at(-1)?.price??0,passed=passedSeats(g)
+ const start=g.cursor??(lead!==undefined?(lead+1)%teams.length:passed.length?(passed.at(-1)+1)%teams.length:g.opener)
+ const turn=!g.duel||g.sold?null:nextBidder(teams,passed,lead,bid,start)
+ return {teams,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:p.slice(3,3+(g.sold?3:g.revealed)),bid,lead,rev:g.revision,done:count===g.order.length}
+}
+function settle(g,pos){
+ const [,name,rating]=g.bags[pos][0]
+ g.log.push({pos,name,rating,...g.bids.at(-1)})
+ g.sold=true;g.revealed=3
+}
+function action(g,role,m){
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure'].includes(m.type))return 'Unknown action'
+ if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
+ if(g.duel){
+  if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
+  if(role!==-1&&['reset','mode'].includes(m.type))return 'Only the room owner can restart.'
+  if(['name','bid','pass'].includes(m.type)&&((role>=0&&m.seat!==role)||(role===-1&&g.linked&&m.seat!==0)))return 'That is your opponent’s team.'
+ }else{
+  if(m.type==='pass')return 'Passing is available in manager mode.'
+  if(role!==-1&&(!['bid','name'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
+ }
+ if(m.rev!==g.revision)return 'The auction changed. Check the latest bid.'
+ const s=view(g),t=s.teams[m.seat]
+ if(['name','bid','pass'].includes(m.type)&&(!Number.isInteger(m.seat)||m.seat<0||m.seat>=g.teams.length))return 'Choose a team.'
+ if(g.duel&&['bid','pass'].includes(m.type)&&m.seat!==s.turn)return 'Wait for your turn.'
+ if(m.type==='configure'){
+  if(!g.duel)return 'Switch to manager mode to host multiple players.'
+  if(g.started||g.linked)return 'Configure the room before bidding or inviting managers.'
+  if(!Number.isInteger(m.seat)||m.seat<2||m.seat>4)return 'Choose 2, 3 or 4 players.'
+  if(!Number.isSafeInteger(m.amount)||m.amount<11||m.amount>9999)return 'Choose a whole amount from €11M to €9,999M.'
+  if(m.seat===g.teams.length)g.budget=m.amount
+  else Object.assign(g,fresh(teamNames(g.teams,m.seat),true,m.amount),{revision:g.revision})
+ }else if(m.type==='budget'){
+  if(g.started)return 'Start a new auction to change the budget.'
+  if(!Number.isSafeInteger(m.amount)||m.amount<11||m.amount>9999)return 'Choose a whole amount from €11M to €9,999M.'
+  g.budget=m.amount
+ }else if(m.type==='name'){
+  let n=String(m.name||'').trim().replace(/\s+/g,' ')
+  if(!n||n.length>18||g.teams.some((name,i)=>i!==m.seat&&name.toLowerCase()===n.toLowerCase()))return 'Choose a distinct name of 1–18 characters.'
+  g.teams[m.seat]=n
+ }else if(m.type==='reset'||m.type==='mode'){
+  const change=m.type==='mode'
+  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget),{revision:g.revision,linked:!change&&!!g.linked})
+ }else if(m.type==='undo'){
+  if(g.sold){
+   const last=g.log.pop();g.sold=false
+   if(last.rating<=80){g.bags[s.pos].shift();g.bids=[];g.revealed=1}
+  }
+  else if(g.bids.length)g.bids.pop()
+  else return 'No bids to undo.'
+ }else if(m.type==='next'){
+  if(!s.sold||s.done)return 'Finish this lot first.'
+  g.bags[s.pos].shift();g.sold=false;g.bids=[];g.revealed=1
+  g.passed=null;g.cursor=null;g.opener=g.log.length%g.teams.length
+ }else if(s.sold)return 'This player has been sold.'
+ else if(m.type==='hint'){
+  if(g.revealed>=3)return 'All three hints are visible.'
+  g.revealed++
+ }
+ else if(m.type==='pass'){
+  if(!s.bid&&s.teams.filter(team=>team.open).length===1)return 'Only your team needs this position.'
+  g.passed=[...s.passed,m.seat]
+  g.cursor=(m.seat+1)%g.teams.length
+  if(nextBidder(s.teams,g.passed,s.lead,s.bid,g.cursor)===null){
+   if(s.bid)settle(g,s.pos)
+   else{
+    redraw(g,s.pos);g.revealed=1;g.passed=null;g.cursor=null
+    g.opener=(g.opener+1)%g.teams.length
+   }
+  }
+ }
+ else if(m.type==='bid'){
+  if(!t.open)return 'Position filled.'
+  if(t.max<=s.bid)return 'Reserve €1M for each remaining spot.'
+  if(m.seat===s.lead)return 'Already leading.'
+  const price=m.amount===undefined?s.bid+1:m.amount
+  if(!Number.isSafeInteger(price)||price<=s.bid)return 'Bid at least €'+(s.bid+1)+'M in whole millions.'
+  if(price>t.max)return 'Maximum bid €'+t.max+'M. Keep €1M for each remaining spot.'
+  // A sole remaining contender signs at the opening price.
+  if(g.duel&&!s.bid&&!s.teams.some((team,i)=>i!==m.seat&&team.open&&!s.passed.includes(i))&&price!==1)return 'An uncontested player costs €1M.'
+  g.bids.push({seat:m.seat,price})
+  g.cursor=(m.seat+1)%g.teams.length
+  if(g.duel&&nextBidder(s.teams,s.passed,m.seat,price,g.cursor)===null)settle(g,s.pos)
+ }else if(m.type==='sell'){
+  if(!s.bid)return 'Enter a bid first.'
+  settle(g,s.pos)
+ }else if(m.type==='skip'){
+  if(s.bid)return 'Undo the bids first.'
+  const error=redraw(g,s.pos);if(error)return error
+  g.revealed=1
+ }
+ if(m.type==='bid'||m.type==='pass')g.started=true
+ g.revision++
+}
+
+const paths={
+help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.4 1-2 1.1-2 2.6m0 3h.01"/>',
+invite:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1M19 7v7m-3.5-3.5h7"/>',
+sound:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8q3 4 0 8m3-11q6 7 0 14"/>',
+mute:'<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',
+copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16q-1 0-1-2V5q0-2 2-2h9q2 0 2 2"/>',
+gavel:'<path d="m9 5 4-4 10 10-4 4zm-4 6 4-4m5 5-10 10-3-3 10-10M12 21h10"/>',
+edit:'<path d="m4 16-1 5 5-1L21 7l-4-4zm10-10 4 4"/>',
+undo:'<path d="M3 4v7h7M4 10a9 9 0 1 1 1 8"/>',
+next:'<path fill="currentColor" d="m5 5 10 7-10 7z"/><path d="M19 5v14"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+bulb:'<path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 3h4m-3 2h2"/>',
+clock:'<path d="M3 4v6h6M4 9a9 9 0 1 1 0 7m8-9v6l4 2"/>',
+close:'<path d="m5 5 14 14M19 5 5 19"/>',
+users:'<circle cx="9" cy="8" r="3"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 5q6 3 0 6m2 4q4 0 4 5"/>',
+cup:'<path d="M6 3h12v6Q18 16 12 16T6 9ZM6 5H2q0 8 5 7M18 5h4q0 8-5 7m-5 4v5m-5 0h10"/>',
+pitch:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14M2 10h3v4H2m20-4h-3v4h3"/><circle cx="12" cy="12" r="3"/>',
+wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10V5l13-3v4m5 5h-5v4h5"/>'
+}
+function icon(k){return '<svg class="ico" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">'+paths[k]+'</svg>'}
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function crest(i){
+ return `<svg class="crest" viewBox="0 0 50 54" aria-hidden="true"><path d="M25 2 46 9 44 31Q42 42 25 51 8 42 6 31L4 9Z" fill="var(--team)" stroke="var(--team)" stroke-width="2"/><path d="M25 5 43 11 41 30Q39 40 25 47 11 40 9 30L7 11Z" fill="#151523"/><path fill="var(--team)" d="${i?'M10 14L25 22 40 14 36 22 25 29 14 22ZM14 25 25 32 36 25 32 34 25 40 18 34ZM21 15 25 10 29 15 25 18Z':'M29 8 13 29 23 28 20 42 37 20 27 21Z'}"/></svg>`
+}
+function shirt(i,filled){
+ return `<svg class="shirt" aria-hidden="true" viewBox="0 0 52 45"><path fill="url(#kit${i})" stroke="var(--team)" stroke-width=".9" stroke-linejoin="round" d="M18 3 10 6 2 17 11 23 14 19 13 42H39L38 19 41 23 50 17 42 6 34 3Q26 12 18 3Z"/><path d="M18 3Q26 15 34 3M5 14 13 20M39 20 47 14" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none"/><path d="M10 7 14 11 14 21 11 23 15 14ZM42 7 38 11 38 21 41 23 37 14Z" fill="#000" opacity=".25"/><path d="M14 38H38M21 10V37M31 10V37" stroke="#fff" stroke-width="3" opacity=".07"/><text x="26" y="31" text-anchor="middle" fill="white" font-family="Arial" font-size="${filled?14:18}" font-weight="900">${filled||'?'}</text></svg>`
+}
+function side(t,i){
+ const roster=t.players.slice(),positions=layout.map((pos,k)=>{
+  const j=roster.findIndex(x=>x.pos===pos),p=j<0?null:roster.splice(j,1)[0]
+  return `<button class="slot s${k} ${p?'filled':''}" data-act="roster" data-i="${i}" title="${p?esc(p.name)+' · €'+p.price+'M':names[pos]}">${shirt(i,p?.rating)}<span>${p?esc(p.name.split(' ').at(-1)):pos}</span></button>`
+ }).join('')
+ return `<section class="team t${i}"><div class="identity">${crest(i)}<div><div class="teamname">${esc(t.name)}${ownsTeam(i)?`<button class="edit" aria-label="Rename ${esc(t.name)}" data-i="${i}" data-act="name">${icon('edit')}</button>`:''}</div><small>${icon('users')}${t.players.length} / 11 players</small></div></div>
+ <div class="budget"><span>${icon('wallet')}Budget left</span><b>€${t.money}M</b></div>
+ <div class="pitch"><svg class="lines" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.3"><defs><linearGradient id="kit${i}" x1=".18" x2=".7" y2="1"><stop stop-color="var(--light)"/><stop offset=".42" stop-color="var(--team)"/><stop offset="1" stop-color="var(--shade)"/></linearGradient></defs><path d="M0 200H300M66 0V63H234V0M110 0V24H190V0M66 400V337H234V400M110 400V376H190V400M115 63Q150 104 185 63M115 337Q150 296 185 337M0 14A14 14 0 0 0 14 0M286 0A14 14 0 0 0 300 14M0 386A14 14 0 0 1 14 400M286 400A14 14 0 0 1 300 386"/><circle cx="150" cy="200" r="44"/><circle cx="150" cy="200" r="2" fill="currentColor"/></svg>${positions}</div>
+ <button class="formation" data-act="roster" data-i="${i}">${icon('pitch')} 4-3-3 <span>View squad</span></button></section>`
+}
+
+const $=s=>document.querySelector(s),modal=$('#modal')
+let sound=true,audioCtx,toastTimer,role=-1,state,code,online=false,connected=[false,false]
+function notice(msg){$('#toast').textContent=msg;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3200)}
+function beep(sold){
+ if(!sound||!audioCtx)return
+ ;(sold?[440,554,659]:[550]).forEach((f,i)=>{
+ let a=audioCtx,o=a.createOscillator(),g=a.createGain(),t=a.currentTime+.1*i;o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.065,t);g.gain.exponentialRampToValueAtTime(.0001,t+.23);o.start(t);o.stop(t+.24)})
+}
+function customButton(i,disabled=false){
+ return `<button class="customBid" data-act="custom" data-i="${i}" aria-label="Custom bid for ${esc(state.teams[i].name)}" ${disabled?'disabled':''}>${icon('edit')}Custom bid</button>`
+}
+function editMoney(budget,i){
+ const team=state.teams[i],min=budget?11:state.bid+1,max=budget?9999:team.max
+ const heading=budget?'Edit budget':'Custom bid'
+ const help=budget?'Set the starting budget for every team. It locks after the first bid or pass.':`<b>${esc(team.name)}</b> · ${state.bid?'Current bid €'+state.bid+'M':'Opening bid €1M'}<br>Enter your total bid in millions. €1M stays reserved for each other open spot.`
+ const revision=state.rev
+ popup(heading,`<p>${help}</p><form id="moneyForm"><label for="amount">${budget?'Budget per team':'Total bid'} · € millions</label>
+ <div class="amountField"><span>€</span><input id="amount" name="amount" required type="number" inputmode="numeric" step="1" min="${min}" max="${max}" value="${budget?state.budget:min}"><span>M</span></div>
+ <div class="range">€${min}M minimum · €${max.toLocaleString('en-US')}M maximum</div>
+ <div id="moneyError" role="alert"></div><button class="yellow" type="submit" id="placeAmount"></button></form>`)
+ const field=$('#amount'),submit=$('#placeAmount')
+ field.oninput=()=>{
+  const valid=field.validity.valid&&Number.isSafeInteger(field.valueAsNumber)
+  submit.disabled=!valid
+  submit.textContent=(budget?'Save budget':'Place bid')+(valid?' · €'+field.valueAsNumber+'M':'')
+ }
+ field.oninput();field.select()
+ $('#moneyForm').onsubmit=e=>{
+  e.preventDefault()
+  if(state.rev!==revision){$('#moneyError').textContent='The room changed. Close this window and check the latest bid.';submit.disabled=true;return}
+  if(!field.validity.valid||submit.disabled)return
+  modal.close()
+  send(budget?'budget':'bid',budget?undefined:i,undefined,field.valueAsNumber)
+ }
+}
+function offer(t,i){
+ const {bid,lead}=state
+ let why=!t.open?'Position filled':lead===i?'Leading':t.max<=bid?'Limit reached':''
+ return `<div class="manualOffer t${i}"><button data-act="bid" data-i="${i}" class="offer" ${why?'disabled':''}><span>${esc(t.name)}</span> ${why?'<b>'+why+'</b>':'<b>+ €1M</b>'}</button>${customButton(i,!!why||t.max<=bid+1)}</div>`
+}
+function clues(hints,host){
+ const titles=['Hard','Football','Achievement']
+ const cards=titles.map((title,i)=>{
+  if(i<hints.length)return `<div class="hint"><div class="bulb">${icon(['bulb','pitch','cup'][i])}</div><div><label>Hint ${i+1} · ${title}</label><p>${esc(hints[i])}</p></div></div>`
+  const ready=i===hints.length&&host
+  return `<button class="covered" ${ready?'data-act="hint"':'disabled'}>${icon(i===1?'pitch':'cup')}<span>Hint ${i+1} · ${title}</span><b>${ready?'Reveal':host?'Locked':'Host reveals'}</b></button>`
+ }).join('')
+ return '<div class="hints" aria-live="polite">'+cards+'</div>'
+}
+function ownsTeam(i){
+ return role===-1?(!state.duel||!state.linked||i===0):role===i
+}
+function duelControls(){
+ const {turn,teams,sold,bid,passed,done,linked}=state
+ if(done)return role===-1?'<button class="yellow wide" data-act="reset">Play again</button>':'<p class="wait">Auction complete</p>'
+ if(sold)return '<button class="yellow wide" data-act="next">'+icon('next')+'Next player</button>'
+ const team=esc(teams[turn].name),solo=teams.filter(t=>t.open).length===1
+ const passes=Array.isArray(passed)?passed:passed==null?[]:[passed]
+ const uncontested=!bid&&!teams.some((t,i)=>i!==turn&&t.open&&!passes.includes(i))
+ const mine=ownsTeam(turn)
+ const message=mine?(linked?'Your turn · '+team:team+' to bid'):'Waiting for '+team
+ const note=solo?'Only '+team+' needs this position.':bid?'Pass to withdraw from this lot. '+esc(teams[state.lead].name)+' leads at €'+bid+'M.':uncontested?'Sign for €1M or pass to draw another player.':passes.length?passes.length+' passed. If everyone passes, a new player is drawn.':'Open at €1M or set a higher bid. If everyone passes, a new player is drawn.'
+ return `<div class="duel t${turn}"><div role="status">${message}</div>
+ <div class="offers"><button class="yellow" data-act="bid" data-i="${turn}" ${mine?'':'disabled'}>${uncontested?'Sign for':bid?'Raise to':'Bid'} €${bid+1}M</button>
+ ${uncontested?'':customButton(turn,!mine||teams[turn].max<=bid+1)}
+ ${solo?'':`<button class="pass" data-act="pass" data-i="${turn}" ${mine?'':'disabled'}>Pass</button>`}</div><p>${note}</p></div>`
+}
+function center(){
+ let {teams,sold,lot,pos,hints,bid,lead,log,done}=state,win=log.at(-1),host=role<0
+ const best=Math.max(...teams.map(t=>t.score)),winners=teams.filter(t=>t.score===best)
+ let result=done?`<div class="result">${icon('cup')}<strong>${winners.length===1?esc(winners[0].name)+' wins!':winners.length===teams.length?'A draw!':'Draw: '+winners.map(t=>esc(t.name)).join(' &amp; ')}</strong><div>${teams.map((t,i)=>`<p class="t${i}">${esc(t.name)} <b>${t.score} pts</b></p>`).join('')}</div></div>`:''
+ return `<section class="lot"><div class="photo ${sold?'revealed':''}"><span class="number">LOT ${String(lot).padStart(2,'0')} <em>/ ${teams.length*layout.length}</em></span>
+ ${host&&!sold&&!state.duel?`<button class="skip" data-act="skip" ${bid?'disabled':''} title="Draw a different player in this position">Skip ${icon('next')}</button>`:''}
+ ${sold?`<div class="reveal"><label>SOLD · ${win.rating} OVR</label><strong>${esc(win.name)}</strong></div>`:'<div class="mystery">?</div>'}
+ <div class="position">${names[pos]}</div></div>
+ <div class="deck">${done?result:clues(hints,host||state.duel)}
+ <div class="value"><div><label>${sold?'Sold to '+esc(teams[lead].name):bid?'Current bid':'Opening bid'}</label><strong>€${bid||1}M</strong>${bid&&!sold?`<span class="t${lead}">${esc(teams[lead].name)} leads</span>`:''}</div></div>
+ ${!sold?`<div class="mobileMoney">${teams.map((t,i)=>'<span class="t'+i+'">'+esc(t.name)+' · €'+t.money+'M</span>').join('')}</div>`:''}
+ ${!sold&&!state.duel?`<div class="offers">${host?teams.map(offer).join(''):offer(teams[role],role)}</div>`:''}
+ ${state.duel?duelControls():host?`<div class="sell"><button class="square" title="${sold?'Reverse sale':'Undo last bid'}" aria-label="${sold?'Reverse sale':'Undo last bid'}" data-act="undo" ${bid?'':'disabled'}>${icon('undo')}</button><button class="yellow" data-act="${done?'reset':sold?'next':'sell'}" ${bid?'':'disabled'}>${icon(done?'cup':sold?'next':'gavel')}${done?'Play again':sold?'Next player':'Sell player'}</button></div>`:`<p class="wait">${done?'Auction complete':online?'Waiting for the auctioneer':'Reconnecting…'}</p>`}
+ </div></section>`
+}
+function render(s){
+ if(state&&s.rev>state.rev&&(s.sold!==state.sold||s.bid>state.bid))beep(s.sold)
+ state=s
+ $('#editBudget').hidden=role!==-1||s.started
+ $('#code').textContent=code
+ $('#invite').hidden=false
+ $('#sound').innerHTML=icon(sound?'sound':'mute')
+ $('#role').innerHTML=role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
+ $('#invite').innerHTML=icon(role<0?'invite':'close')+(role<0?(s.duel&&!s.started&&!s.linked?'Host / invite':s.teams.length===2&&s.duel?'Invite friend':'Invite friends'):'Leave room')
+ $('.join').hidden=role!==-1
+ $('#arena').className=s.teams.length>2?'multiplayer players'+s.teams.length:''
+ $('#arena').innerHTML=s.teams.length===2?side(s.teams[0],0)+center()+side(s.teams[1],1):center()+s.teams.map(side).join('')
+ $('#bottom').innerHTML=`<button data-act="history">${icon('clock')}Auction history <small>${s.log.length}</small></button>${role===-1?'<button data-act="reset">'+icon('undo')+'New auction</button>':''}`
+}
+function hostSetup(){
+ if(!state.duel||state.started||state.linked){invite();return}
+ popup('Host room',`<p>Choose the total number of managers (including you) and the starting budget per manager.</p>
+ <form id="hostForm"><label for="playerCount">Players</label>
+ <select id="playerCount" name="players">${[2,3,4].map(n=>`<option value="${n}" ${state.teams.length===n?'selected':''}>${n} players · invite ${n-1}</option>`).join('')}</select>
+ <label for="hostBudget">Budget per team · € millions</label>
+ <div class="amountField"><span>€</span><input id="hostBudget" name="budget" required type="number" inputmode="numeric" min="11" max="9999" step="1" value="${state.budget}"><span>M</span></div>
+ <button class="yellow" id="hostSubmit" type="submit">Save &amp; invite</button></form>`)
+ $('#hostForm').onsubmit=async e=>{
+  e.preventDefault()
+  const count=Number($('#playerCount').value),budget=$('#hostBudget').valueAsNumber
+  if(![2,3,4].includes(count)||!Number.isSafeInteger(budget)||budget<11||budget>9999)return notice('Choose 2–4 players and a whole budget from €11M to €9,999M.')
+  const button=$('#hostSubmit');button.disabled=true
+  try{if(await send('configure',count,undefined,budget))invite()}
+  finally{button.disabled=false}
+ }
+}
+function popup(title,body){
+ modal.innerHTML='<div class="dialogtop"><h2>'+title+'</h2><button class="plain" aria-label="Close" data-act="close">'+icon('close')+'</button></div>'+body
+ if(!modal.open)modal.showModal()
+ modal.querySelector('input:not([readonly])')?.focus()
+}
+function list(i){
+ let all=i===undefined,rows=state.log.filter(p=>all||p.seat===i)
+ popup(all?'Auction history':esc(state.teams[i].name),`<p>${all?rows.length+' of '+state.teams.length*layout.length+' players sold':rows.length+' / 11 players · '+state.teams[i].score+' points · €'+state.teams[i].money+'M left'}</p>`+
+ (rows.length?rows.slice().reverse().map(p=>`<div class="item t${p.seat}"><b>${p.pos}</b><div>${esc(p.name)}<small>${esc(state.teams[p.seat].name)} · ${p.rating} OVR</small></div>€${p.price}M</div>`).join(''):'<p>Signings will appear here after the first sale.</p>'))
+}
+function rename(i){
+ popup('Team name',`<form id="nameform"><input required maxlength="18" aria-label="Team name" value="${esc(state.teams[i].name)}"><button class="yellow">Save name</button></form>`)
+ $('#nameform input').select()
+ $('#nameform').onsubmit=e=>{e.preventDefault();send('name',i,$('#nameform input').value);modal.close()}
+}
+function confirmAction(title,msg,button,go){
+ popup(title,'<p>'+msg+'</p><button class="yellow" id="confirm">'+button+'</button>')
+ $('#confirm').onclick=()=>{modal.close();go()}
+}
+async function copy(v){
+ try{await navigator.clipboard.writeText(v);notice('Copied to clipboard')}
+ catch{let el=document.createElement('textarea');el.value=v;(modal.open?modal:document.body).append(el);el.select();let ok=document.execCommand('copy');el.remove();if(ok)notice('Copied to clipboard');else popup('Copy manually','<input readonly value="'+esc(v)+'">')}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-act]');if(!b)return
+ try{audioCtx??=new AudioContext();audioCtx.resume()}catch{}
+ let a=b.dataset.act,i=Number(b.dataset.i)
+ switch(a){
+ case 'custom':editMoney(false,i);break
+ case 'setBudget':editMoney(true);break
+ case 'mode':{
+  const target=state.duel?'Auctioneer':'1v1'
+  const explanation=state.duel?'Run the auction for two other managers. You control hints and sales.':'Play against one friend. Take turns bidding or passing. The game handles sales.'
+  confirmAction('Switch to '+target+'?',explanation+' This starts a fresh auction with €'+state.budget+'M per team.','Switch to '+target,()=>send('mode'))
+  break
+ }
+ case 'help':popup('How to play',`<p><b>2–4 managers.</b> Share a screen and take turns, or tap Host / invite to select the room size and budget. The owner manages the first team and guests take the remaining seats. Any manager can reveal hints.</p>
+ <p><b>Automatic sales.</b> Take turns bidding or passing. Passing withdraws you from the current lot. When no other manager can or will raise, the highest bidder signs the player. If everyone passes before a bid, draw a replacement. If just one side needs this position, it signs the player for €1M. If you can’t afford a raise, the other team wins the bid.</p>
+ <p><b>Auctioneer mode.</b> Tap the mode beside Auction room to switch. A third person runs the auction for two managers and controls hints and sales.</p>
+ <p><b>Build a 4-3-3.</b> Every player is rated 81 or higher. Sign one goalkeeper, four defenders, three midfielders and three forwards.</p>
+ <p><b>Starting budget.</b> The room owner can use Edit budget before the first bid or pass. All teams start with €${state?.budget??100}M each.</p>
+ <p><b>Three hints per player.</b> Start with the hard clue. Reveal the football clue, then the achievement, even during bidding. The sale uncovers the player and all three hints.</p>
+ <p><b>Bidding.</b> Raise by €1M or tap Custom bid and enter the full price in millions. Enter 15 to bid €15M. Each other open spot needs €1M in reserve.</p>
+ <p><b>Auctioneer controls.</b> Skip draws another player before bidding. Undo takes back a bid or reverses the latest sale before the next lot. Sell player locks the price and reveals the signing.</p>
+ <p><b>Highest XI total wins.</b> Ratings are our estimates of peak ability. Equal totals mean a draw. Tap any shirt to see a squad.</p>`);break
+ case 'sound':sound=!sound;$('#sound').innerHTML=icon(sound?'sound':'mute');if(sound)beep(false);notice(sound?'Sound on':'Sound off');break
+ case 'name':rename(i);break
+ case 'history':list();break
+ case 'roster':list(i);break
+ case 'close':modal.close();break
+ case 'reset':confirmAction('New auction?','This clears all lineups and restores €'+state.budget+'M per team. You can edit the budget again before the first bid. Managers keep their seats.','Start new auction',()=>send('reset'));break
+ case 'undo':if(state.sold)confirmAction('Reverse this sale?','Refund the fee and return to the last bid. The player’s identity has already been shown.','Reverse sale',()=>send('undo'));else send('undo');break
+ case 'invite':if(role<0)hostSetup();else confirmAction('Leave room?','You can rejoin using the same code while the host is online.','Leave room',leave);break
+ case 'copy':if($('#code').textContent==='—'){joinBox();break}if(role<0)hostSetup();else copy(code);break
+ case 'join':joinBox();break
+ default:send(a,i)
+ }
+})
+
+const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+function random(n=7){return Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>alphabet[x%32]).join('')}
+function load(k){try{return JSON.parse(localStorage.getItem('blxi4'+k))}catch{}}
+function save(k,v){try{localStorage.setItem('blxi4'+k,JSON.stringify(v))}catch{}}
+const local=location.protocol==='file:',lan=!!window.localArena,base=window.localArena||location.origin+location.pathname
+const client=load('id')||random(26);save('id',client)
+function resumeGame(){
+ const g=load('threeHints')||load('game')
+ if(!g)return fresh(undefined,true)
+ if(!('duel' in g)&&!g.log.length&&!g.bids.length)return fresh(g.teams,true)
+ if(g.revealed){upgradeAuction(g);return g}
+ if(!g.log.length&&!g.bids.length)return fresh(g.teams)
+ // Preserve signings and bids from a two-clue game without reusing outdated facts.
+ upgradeAuction(g)
+ g.revealed=g.sold?3:1
+ g.legacy=true
+ return g
+}
+let game=resumeGame(),home=load('home')||random(),peer,wire,seatKeys=game.teams.map((_,i)=>load('keys')?.[i]||null),links=game.teams.map(()=>null),taken=seatKeys.map(Boolean),connectedCode='',peerReady,serverKey=load('serverKey')||random(26)
+connected=game.teams.map(()=>false)
+if(game.duel)game.linked=seatKeys.some(Boolean)
+save('serverKey',serverKey);save('home',home)
+const urlCode=new URLSearchParams(location.search).get('room')?.toUpperCase()
+function setRoomStatus(msg){if($('#status'))$('#status').textContent=msg}
+function notifyGuests(){
+ save('threeHints',game);render(view(game));updateSeats()
+ links.forEach((w,i)=>{if(w?.open)w.send({state,seat:i,code})})
+}
+function updateSeats(){
+ if(!$('#seats'))return
+ $('#seats').innerHTML=state.teams.map((t,i)=>{
+  const mine=state.duel&&i===0,held=lan?taken[i]:!!seatKeys[i]
+  return `<div class="item t${i}"><b>${i+1}</b><div>${esc(t.name)}<small>${mine?'You':connected[i]?'Connected':held?'Waiting for friend to reconnect':'Open seat'}</small></div>${!mine&&(connected[i]||held)?'<button class="plain" data-drop="'+i+'">'+(connected[i]?'Remove':'Release seat')+'</button>':''}</div>`
+ }).join('')
+ modal.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{
+ let i=+b.dataset.drop
+ if(lan){api({type:'drop',seat:i}).then(accept).catch(err=>setRoomStatus(err.message));return}
+ if(links[i]?.open)links[i].send({error:'The host released your seat.',removed:true})
+ seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
+ if(game.duel){game.linked=seatKeys.some(Boolean);game.revision++;notifyGuests()}
+ updateSeats()
+ })
+}
+function bindGuest(c){
+ let seat=-1
+ c.on('data',m=>{
+  if(!m||typeof m!=='object')return
+  if(seat<0){
+   if(m.type!=='join'||typeof m.key!=='string'||!/^[A-Z2-9]{26}$/.test(m.key))return
+   let i=seatKeys.indexOf(m.key)
+   if(game.duel&&i===-1)i=seatKeys.findIndex((key,i)=>i>0&&!key)
+   if(!game.duel&&i===-1)i=links.findIndex(w=>!w?.open)
+   if(i===-1){c.send({error:game.duel?'This room is full.':'Both managers are already in this room.',removed:true});return}
+   if(game.duel&&!seatKeys[i]){game.linked=true;game.revision++;notifyGuests()}
+   seat=i;seatKeys[i]=m.key;save('keys',seatKeys);links[i]=c;connected[i]=true;updateSeats()
+   c.send({state,seat,code});return
+  }
+  if(links[seat]!==c)return
+  const err=action(game,seat,m);if(err)c.send({error:err,state,seat,code});else notifyGuests()
+ })
+ const closed=()=>{if(seat>=0&&links[seat]===c){links[seat]=null;connected[seat]=false;updateSeats()}}
+ c.on('close',closed);c.on('error',closed)
+}
+function loadPeer(){
+ if(window.Peer)return Promise.resolve()
+ if(!peerReady)peerReady=new Promise((ok,fail)=>{
+  const el=document.createElement('script');el.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
+  el.onload=()=>ok();el.onerror=()=>{peerReady=null;fail(new Error('Could not reach online rooms. Check internet access or play on one screen.'))};document.head.append(el)
+ })
+ return peerReady
+}
+function stopPeer(){
+ let old=peer;peer=null;wire=null;online=false;connectedCode='';connected=game.teams.map(()=>false);links=game.teams.map(()=>null);old?.destroy()
+}
+async function startPeer(target){
+ try{
+ await loadPeer()
+ if(!target&&online&&connectedCode===code){setRoomStatus('Room open · Keep this tab open.');return}
+ stopPeer()
+ const host=!target
+ let p=host?new Peer('blindxi6-'+code,{debug:0}):new Peer({debug:0});peer=p
+ let timer=setTimeout(()=>{if(p===peer&&!online){setRoomStatus('Connection timed out. Check the code and internet access.');if(role>=0)notice('Connection lost. Leave and rejoin the room.')}},14000)
+ p.on('error',e=>{if(p!==peer)return
+ let msg=e.type==='peer-unavailable'?'Room not found. Both players need the same game version. Check that invites are open.':'Room connection failed. Please retry.'
+ if(e.type==='unavailable-id')msg='Room already open in another tab. Close that tab first.'
+ setRoomStatus(msg);if(!modal.open)notice(msg)})
+ p.on('disconnected',()=>{if(p===peer&&!p.destroyed){online=false;setRoomStatus('Reconnecting…');try{p.reconnect()}catch{}}})
+ if(host)p.on('connection',bindGuest)
+ p.on('open',()=>{
+  if(p!==peer)return
+  if(host){online=true;connectedCode=code;clearTimeout(timer);setRoomStatus('Room open · Keep this tab open.');return}
+  const c=p.connect('blindxi6-'+target,{reliable:true});wire=c
+  c.on('open',()=>c.send({type:'join',key:client}))
+  c.on('data',d=>{
+   if(c!==wire)return
+   clearTimeout(timer)
+   if(d.removed){if(role>=0)leave();setRoomStatus(d.error);notice(d.error);return}
+   if(d.state){if(!online)modal.close();online=true;code=d.code;role=d.seat;render(d.state)}
+   if(d.error)notice(d.error)
+  })
+  c.on('close',()=>{if(wire===c){online=false;if(role>=0){render(state);joinBox(target,'Disconnected. Join again to recover your seat.')}else setRoomStatus('The host closed this room.')}})
+  c.on('error',()=>setRoomStatus('Could not connect. Try another network.'))
+ })
+ }catch(e){setRoomStatus(e.message)}
+}
+let polling,pending=false
+async function api(m){
+ const res=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,key:serverKey,...m}),cache:'no-store'})
+ const d=await res.json();if(d.error)throw Error(d.error);return d
+}
+function accept(d){
+ if(d.code!==code)return
+ if(!online||d.role!==role||!state||d.state.rev>state.rev){role=d.role;online=true;render(d.state)}
+ connected=d.connected;taken=d.taken||d.connected;updateSeats()
+}
+async function connectLan(target){
+ try{
+ let d=await api({type:target?'join':'host',code:target||home})
+ clearInterval(polling);online=false;code=d.code;state=null;accept(d);modal.close()
+ polling=setInterval(async()=>{
+  if(pending)return
+  try{accept(await api({type:'sync'}))}catch(e){if(online){online=false;notice('Room disconnected. Reload to rejoin.')}}
+ },850)
+ }catch(e){if(!$('#status'))joinBox(target||'');setRoomStatus(e.message)}
+}
+function invite(){
+ let url=local?code:base+'?room='+code
+ const people=state.duel?(state.teams.length===2?'your friend':'your '+(state.teams.length-1)+' friends'):'both friends'
+ popup(state.duel&&state.teams.length===2?'Invite friend':'Invite friends',`<p>${local?'Send '+people+' this same HTML file. Ask them to open it in a browser, choose Join room and enter this code. Keep this tab open.':lan?'Share this link with '+people+' on the same Wi-Fi. Keep the game server running.':'Send this link to '+people+'. Keep this tab open while you play.'}</p>
+ <button class="code" id="copyCode">${code} ${icon('copy')}</button>${local?'':'<input aria-label="Invite link" readonly value="'+esc(url)+'"><button class="yellow" id="copyLink">Copy invite link</button>'}
+ <p id="status" class="status">${lan?'Room open':'Connecting to online rooms…'}</p><div id="seats"></div>`)
+ $('#copyCode').onclick=()=>{copy(code);setRoomStatus('Room code copied')}
+ if(!local)$('#copyLink').onclick=()=>{copy(url);setRoomStatus('Invite link copied')}
+ updateSeats();if(!lan)startPeer()
+}
+function joinBox(target='',message=''){
+ popup('Join room',`<p>Enter the seven-character code your friend shared.</p><form id="joinform"><input placeholder="Room code" autocomplete="off" required maxlength="7" aria-label="Room code" style="text-transform:uppercase" value="${esc(target)}"><button class="yellow">Join room</button></form><p id="status" class="status">${esc(message)}</p>`)
+ $('#joinform').onsubmit=e=>{e.preventDefault();const v=$('#joinform input').value.trim().toUpperCase()
+ if(v.length!==7||[...v].some(x=>!alphabet.includes(x)))return setRoomStatus('Enter the seven characters from the host.')
+ if(v===home)return setRoomStatus('That is your own room code.')
+ setRoomStatus('Joining '+v+'…');if(lan)connectLan(v);else startPeer(v)}
+}
+function leave(){
+ clearInterval(polling);stopPeer();role=-1;code=home
+ if(!local)history.replaceState(null,'',location.pathname)
+ if(lan&&location.hostname!=='127.0.0.1'){state=null;$('#arena').innerHTML='';$('#bottom').innerHTML='';$('#invite').hidden=true;$('.join').hidden=false;$('#role').textContent='Manager';$('#code').textContent='—';joinBox();return}
+ if(lan)connectLan();else render(view(game))
+}
+async function send(type,seat,name,amount){
+ let m={type,seat,name,amount,rev:state.rev}
+ if(['mode','configure'].includes(type)&&(lan?taken:seatKeys).some(Boolean)){notice('Release guest seats in the invite panel before changing the room.');return false}
+ if(lan){if(pending)return false;pending=true;try{accept(await api(m));return true}catch(e){notice(e.message);return false}finally{pending=false}}
+ if(role===-1){
+  const err=action(game,-1,m);if(err){notice(err);return false}
+  if(['mode','configure'].includes(type)){seatKeys=game.teams.map(()=>null);links=seatKeys.slice();connected=seatKeys.map(Boolean);save('keys',seatKeys)}
+  notifyGuests();return true
+ }
+ else if(wire?.open)wire.send(m);else joinBox(code,'Connection lost. Join again.')
+}
+document.querySelectorAll('nav,.top').forEach(el=>el.innerHTML=el.innerHTML.replace(/~(\w+)~/g,(_,k)=>icon(k)))
+code=home;render(view(game))
+if(lan&&location.hostname!=='127.0.0.1'){
+ $('#arena').innerHTML='';$('#bottom').innerHTML='';$('#invite').hidden=true;$('.join').hidden=false;$('#role').textContent='Manager';$('#code').textContent='—'
+ if(urlCode)connectLan(urlCode);else joinBox()
+}
+else if(lan)connectLan(urlCode)
+else if(urlCode&&urlCode!==home&&/^[A-Z2-9]{7}$/.test(urlCode)){joinBox(urlCode);$('#joinform').requestSubmit()}
+
+</script></body></html>
