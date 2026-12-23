@@ -57,7 +57,7 @@ function redraw(g,pos){
  b.push(b.shift())
 }
 function view(g){
- const count=g.log.length,index=count-Number(g.sold),pos=g.order[index],p=g.bags[pos][0]
+ const count=g.log.length,index=count-Number(g.sold),done=count===g.order.length,pos=done?null:g.order[index],p=done?null:g.bags[pos][0]
  const teams=g.teams.map((name,i)=>{
   const players=g.log.filter(x=>x.seat===i),money=g.budget-players.reduce((t,x)=>t+x.price,0)
   const open=players.filter(x=>x.pos===pos).length<layout.filter(y=>y===pos).length
@@ -68,7 +68,7 @@ function view(g){
  let turn=g.turn
  if(lead!==null&&active.length===0)turn=null
  else if(lead===null&&active.length===0)turn=null
- return {teams,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed:g.passed.slice(),log:g.log,sold:g.sold,lot:index+1,pos,hints:p.slice(3,3+(g.sold?3:g.revealed)),bid:g.bids.at(-1)?.price??0,lead,rev:g.revision,done:count===g.order.length,total:g.order.length}
+ return {teams,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed:g.passed.slice(),log:g.log,sold:g.sold,lot:index+1,pos,hints:p?p.slice(3,3+(g.sold?3:g.revealed)):[],bid:g.bids.at(-1)?.price??0,lead,rev:g.revision,done,total:g.order.length}
 }
 function settle(g,pos){
  const [,name,rating]=g.bags[pos][0]
