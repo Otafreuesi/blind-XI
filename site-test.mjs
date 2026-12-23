@@ -113,6 +113,67 @@ assert.equal(a.run('state.teams[0].money'),170)
 await play(a,'undo');assert.equal(a.run('state.teams[0].money'),200)
 await play(a,'undo');assert.equal(a.run('state.bid'),16)
 console.log('PASS: live API permissions, €150M setup, €15M opening, counterbid, reserve, undo, refund, reset')
+for(const n of [3,4]){
+ const owner=await open('')
+ owner.run('hostSetup()')
+ assert.ok(owner.nodes['#modal'].innerHTML.includes('4 players'))
+ owner.run("$('#playerCount').value='"+n+"';$('#hostBudget').valueAsNumber=185")
+ await owner.run("$('#hostForm').onsubmit({preventDefault(){}})")
+ assert.ok(owner.nodes['#modal'].innerHTML.includes('Copy invite link'))
+ assert.equal(owner.run('state.budget'),185)
+ assert.equal(owner.run('state.teams.length'),n)
+ const room=owner.run('code')
+ const guests=[]
+ for(let i=1;i<n;i++){
+  const guest=await open('?room='+room)
+  assert.equal(guest.run('role'),i)
+  assert.equal(guest.run('state.budget'),185)
+  assert.equal(guest.nodes['#arena'].innerHTML.match(/class="shirt"/g).length,n*11)
+  guests.push(guest)
+ }
+ const extra=await open('?room='+room)
+ assert.ok(extra.nodes['#modal'].innerHTML.includes('full'))
+ await sync(owner)
+ await fails(owner,'configure',2,100)
+ await fails(guests[0],'configure',4,100)
+ await fails(guests.at(-1),'bid',0,1)
+ await play(owner,'drop',n-1)
+ assert.equal(owner.run('state.linked'),true)
+ await assert.rejects(()=>sync(guests.at(-1)))
+ const replacement=await open('?room='+room)
+ assert.equal(replacement.run('role'),n-1)
+ guests[n-2]=replacement
+ const clients=[owner,...guests]
+ const syncAll=()=>Promise.all(clients.map(sync))
+ await syncAll()
+ for(let lot=0;lot<n*11;lot++){
+  let steps=0
+  while(!owner.run('state.sold')){
+   const turn=owner.run('state.turn')
+   assert.ok(turn>=0&&turn<n&&steps++<20)
+   const who=clients[turn]
+   const type=who.run('state.bid')&&steps>2?'pass':'bid'
+   await play(who,type,turn)
+   await syncAll()
+  }
+  const agreed=owner.run('JSON.stringify(state.log)')
+  for(const c of clients)assert.equal(c.run('JSON.stringify(state.log)'),agreed)
+  if(lot<n*11-1){await play(owner,'next');await syncAll()}
+ }
+ assert.equal(owner.run('state.log.length'),n*11)
+ assert.equal(owner.run('new Set(state.log.map(p=>p.name)).size'),n*11)
+ assert.ok(owner.run('state.teams.every(t=>t.players.length===11&&t.money>=0)'))
+ assert.ok(owner.nodes['#arena'].innerHTML.includes('Play again'))
+ await play(owner,'reset');await syncAll()
+ assert.ok(clients.every(c=>c.run('state.budget===185&&state.log.length===0')))
+}
+const create=async (room,players,budget)=>(await request('/auction/room',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:room,key:'V'.repeat(26),type:'host',players,budget})})).json()
+assert.ok((await create('VVVVVV2',5,100)).error)
+assert.ok((await create('VVVVVV3',4,null)).error)
+const created=await create('VVVVVV4',4,222)
+assert.equal(created.state.teams.length,4)
+assert.ok(created.state.teams.every(t=>t.money===222))
+console.log('PASS: hosted 3/4-manager setup, 77 synchronized sales, room capacity, seat release, rematch and creation validation')
 if(process.argv.includes('--serve')){
  createServer(async(req,res)=>{
  let body='';for await(const chunk of req)body+=chunk

@@ -24,21 +24,24 @@ function balanced(players){
   groups[p[7]]++
   if(p[6]==='modern')modern++
  }
- return modern>=8&&modern<=14&&groups.legend>=5&&groups.legend<=12&&groups.great>=5&&groups.solid>=2
+ const n=players.length/layout.length
+ return modern>=4*n&&modern<=7*n&&groups.legend>=Math.ceil(2.5*n)&&groups.legend<=6*n&&groups.great>=Math.ceil(2.5*n)&&groups.solid>=n
 }
 function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100){
- const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,budget,started:false}
- // Randomise within each position, then check the actual 22 lots, not the full pool.
+ const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false}
+ // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
   for(let pos in names)g.bags[pos]=shuffled(byPos[pos])
-  g.order=['GK',...shuffled(layout.slice(0,-1)),...shuffled(layout)]
+  g.order=['GK',...shuffled(layout.slice(0,-1)),...Array.from({length:teams.length-1},()=>shuffled(layout)).flat()]
   const picks=scheduled(g)
   if(!balanced(picks))continue
-  if(trial<100&&[picks.slice(0,11),picks.slice(11)].some(half=>
-    !['legend','great','solid'].every(k=>half.some(p=>p[7]===k))))continue
+  if(trial<100&&teams.some((_,i)=>
+   !['legend','great','solid'].every(k=>picks.slice(i*11,(i+1)*11).some(p=>p[7]===k))))continue
   return g
  }
- // A fixed, balanced reserve pool also works when randomness is unavailable.
+ // The larger draw has ample reserves and can still play with any valid mix.
+ if(teams.length>2)return g
+ // A fixed, balanced 1v1 reserve also works when randomness is unavailable.
  const reserve=['Gianluigi Buffon','Jordan Pickford','Cafu','Achraf Hakimi','Theo Hernández','Patrice Evra',
   'William Saliba','Paolo Maldini','Pepe','Harry Maguire','Rodri','Luka Modrić','Jude Bellingham',
   'Andrea Pirlo','James Ward-Prowse','Marouane Fellaini','Pelé','Erling Haaland','Lamine Yamal',
@@ -95,6 +98,27 @@ function redraw(g,pos){
  }
  b.push(b.shift())
 }
+// Old saved 1v1 rooms stored a single passed seat. New rooms keep all
+// passes for the current lot, including passes made before the first bid.
+function passedSeats(g){
+ return Array.isArray(g.passed)?g.passed:g.passed==null?[]:[g.passed]
+}
+function nextBidder(teams,passed,lead,bid,start){
+ for(let offset=0;offset<teams.length;offset++){
+  const i=(start+offset)%teams.length
+  if(i!==lead&&!passed.includes(i)&&teams[i].open&&teams[i].max>bid)return i
+ }
+ return null
+}
+function teamNames(current,count){
+ const result=current.slice(0,count)
+ const defaults=['Team Alpha','Team Bravo','Team Charlie','Team Delta']
+ while(result.length<count){
+  const name=defaults.find(name=>!result.some(t=>t.toLowerCase()===name.toLowerCase()))
+  result.push(name)
+ }
+ return result
+}
 function view(g){
  const count=g.log.length, index=count-Number(g.sold),pos=g.order[index]
  const p=g.bags[pos][0]
@@ -105,8 +129,10 @@ function view(g){
   return {name,players,money,open,max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
  })
  const lead=g.bids.at(-1)?.seat
- const turn=!g.duel||g.sold?null:g.bids.length?1-lead:g.passed!=null?1-g.passed:teams[g.opener].open?g.opener:1-g.opener
- return {teams,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed:g.passed??null,log:g.log,sold:g.sold,lot:index+1,pos,hints:p.slice(3,3+(g.sold?3:g.revealed)),bid:g.bids.at(-1)?.price??0,lead,rev:g.revision,done:count===22}
+ const bid=g.bids.at(-1)?.price??0,passed=passedSeats(g)
+ const start=g.cursor??(lead!==undefined?(lead+1)%teams.length:passed.length?(passed.at(-1)+1)%teams.length:g.opener)
+ const turn=!g.duel||g.sold?null:nextBidder(teams,passed,lead,bid,start)
+ return {teams,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:p.slice(3,3+(g.sold?3:g.revealed)),bid,lead,rev:g.revision,done:count===g.order.length}
 }
 function settle(g,pos){
  const [,name,rating]=g.bags[pos][0]
@@ -114,31 +140,38 @@ function settle(g,pos){
  g.sold=true;g.revealed=3
 }
 function action(g,role,m){
- if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget'].includes(m.type))return 'Unknown action'
- if(m.type==='budget'&&role!==-1)return 'Only the room owner can set the budget.'
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure'].includes(m.type))return 'Unknown action'
+ if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
  if(g.duel){
-  if(![-1,1].includes(role)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
+  if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
   if(role!==-1&&['reset','mode'].includes(m.type))return 'Only the room owner can restart.'
-  if(['name','bid','pass'].includes(m.type)&&((role===1&&m.seat!==1)||(role===-1&&g.linked&&m.seat!==0)))return 'That is your opponent’s team.'
+  if(['name','bid','pass'].includes(m.type)&&((role>=0&&m.seat!==role)||(role===-1&&g.linked&&m.seat!==0)))return 'That is your opponent’s team.'
  }else{
-  if(m.type==='pass')return 'Passing is available in 1v1.'
+  if(m.type==='pass')return 'Passing is available in manager mode.'
   if(role!==-1&&(!['bid','name'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
  }
  if(m.rev!==g.revision)return 'The auction changed. Check the latest bid.'
  const s=view(g),t=s.teams[m.seat]
- if(['name','bid','pass'].includes(m.type)&&![0,1].includes(m.seat))return 'Choose a team.'
+ if(['name','bid','pass'].includes(m.type)&&(!Number.isInteger(m.seat)||m.seat<0||m.seat>=g.teams.length))return 'Choose a team.'
  if(g.duel&&['bid','pass'].includes(m.type)&&m.seat!==s.turn)return 'Wait for your turn.'
- if(m.type==='budget'){
+ if(m.type==='configure'){
+  if(!g.duel)return 'Switch to manager mode to host multiple players.'
+  if(g.started||g.linked)return 'Configure the room before bidding or inviting managers.'
+  if(!Number.isInteger(m.seat)||m.seat<2||m.seat>4)return 'Choose 2, 3 or 4 players.'
+  if(!Number.isSafeInteger(m.amount)||m.amount<11||m.amount>9999)return 'Choose a whole amount from €11M to €9,999M.'
+  if(m.seat===g.teams.length)g.budget=m.amount
+  else Object.assign(g,fresh(teamNames(g.teams,m.seat),true,m.amount),{revision:g.revision})
+ }else if(m.type==='budget'){
   if(g.started)return 'Start a new auction to change the budget.'
   if(!Number.isSafeInteger(m.amount)||m.amount<11||m.amount>9999)return 'Choose a whole amount from €11M to €9,999M.'
   g.budget=m.amount
  }else if(m.type==='name'){
   let n=String(m.name||'').trim().replace(/\s+/g,' ')
-  if(!n||n.length>18||n.toLowerCase()===g.teams[1-m.seat].toLowerCase())return 'Choose a distinct name of 1–18 characters.'
+  if(!n||n.length>18||g.teams.some((name,i)=>i!==m.seat&&name.toLowerCase()===n.toLowerCase()))return 'Choose a distinct name of 1–18 characters.'
   g.teams[m.seat]=n
  }else if(m.type==='reset'||m.type==='mode'){
   const change=m.type==='mode'
-  Object.assign(g,fresh(g.teams,change?!g.duel:!!g.duel,g.budget),{revision:g.revision,linked:!change&&!!g.linked})
+  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget),{revision:g.revision,linked:!change&&!!g.linked})
  }else if(m.type==='undo'){
   if(g.sold){
    const last=g.log.pop();g.sold=false
@@ -149,18 +182,23 @@ function action(g,role,m){
  }else if(m.type==='next'){
   if(!s.sold||s.done)return 'Finish this lot first.'
   g.bags[s.pos].shift();g.sold=false;g.bids=[];g.revealed=1
-  g.passed=null;g.opener=g.log.length%2
+  g.passed=null;g.cursor=null;g.opener=g.log.length%g.teams.length
  }else if(s.sold)return 'This player has been sold.'
  else if(m.type==='hint'){
   if(g.revealed>=3)return 'All three hints are visible.'
   g.revealed++
  }
  else if(m.type==='pass'){
-  if(s.bid)settle(g,s.pos)
-  else if(!s.teams[1-m.seat].open)return 'Only your team needs this position.'
-  else if(g.passed!=null){
-   redraw(g,s.pos);g.revealed=1;g.passed=null;g.opener=1-g.opener
-  }else g.passed=m.seat
+  if(!s.bid&&s.teams.filter(team=>team.open).length===1)return 'Only your team needs this position.'
+  g.passed=[...s.passed,m.seat]
+  g.cursor=(m.seat+1)%g.teams.length
+  if(nextBidder(s.teams,g.passed,s.lead,s.bid,g.cursor)===null){
+   if(s.bid)settle(g,s.pos)
+   else{
+    redraw(g,s.pos);g.revealed=1;g.passed=null;g.cursor=null
+    g.opener=(g.opener+1)%g.teams.length
+   }
+  }
  }
  else if(m.type==='bid'){
   if(!t.open)return 'Position filled.'
@@ -169,10 +207,11 @@ function action(g,role,m){
   const price=m.amount===undefined?s.bid+1:m.amount
   if(!Number.isSafeInteger(price)||price<=s.bid)return 'Bid at least €'+(s.bid+1)+'M in whole millions.'
   if(price>t.max)return 'Maximum bid €'+t.max+'M. Keep €1M for each remaining spot.'
-  if(g.duel&&(!s.teams[1-m.seat].open||g.passed!=null)&&price!==1)return 'An uncontested player costs €1M.'
+  // A sole remaining contender signs at the opening price.
+  if(g.duel&&!s.bid&&!s.teams.some((team,i)=>i!==m.seat&&team.open&&!s.passed.includes(i))&&price!==1)return 'An uncontested player costs €1M.'
   g.bids.push({seat:m.seat,price})
-  const opponent=s.teams[1-m.seat]
-  if(g.duel&&(g.passed!=null||!opponent.open||opponent.max<=price))settle(g,s.pos)
+  g.cursor=(m.seat+1)%g.teams.length
+  if(g.duel&&nextBidder(s.teams,s.passed,m.seat,price,g.cursor)===null)settle(g,s.pos)
  }else if(m.type==='sell'){
   if(!s.bid)return 'Enter a bid first.'
   settle(g,s.pos)

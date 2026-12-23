@@ -9,31 +9,37 @@ async function transact(db,m){
   const row=await db.prepare('SELECT payload,version FROM rooms WHERE code=?').bind(code).first()
   if(!row){
    if(type!=='host')return {error:'Room not found. Check the seven-character code.'}
-   const payload={g:fresh(undefined,true),host:key,keys:[null,null],seen:[0,0]}
+   const g=fresh(undefined,true)
+   if(m.players!==undefined||m.budget!==undefined){
+    const error=action(g,-1,{type:'configure',seat:m.players===undefined?2:m.players,amount:m.budget===undefined?100:m.budget,rev:g.revision})
+    if(error)return {error}
+   }
+   const payload={g,host:key,keys:g.teams.map(()=>null),seen:g.teams.map(()=>0)}
    const created=await db.prepare('INSERT OR IGNORE INTO rooms(code,payload,version,updated) VALUES(?,?,0,?)').bind(code,JSON.stringify(payload),now).run()
    if(!created.meta.changes)continue
-   return {role:-1,code,state:view(payload.g),connected:[false,false]}
+   return {role:-1,code,state:view(payload.g),connected:g.teams.map(()=>false),taken:g.teams.map(()=>false)}
   }
   const r=JSON.parse(row.payload),g=r.g
   let role=key===r.host?-1:r.keys.indexOf(key),dirty=false
   if(type==='host'&&r.host!==key)return {collision:true}
   if(role===-1&&r.host!==key){
    if(type!=='join')return {error:'Your seat was released. Join again to take a seat.',released:true}
-   role=r.keys.findIndex((k,i)=>!k&&(!g.duel||i===1))
+   role=r.keys.findIndex((k,i)=>!k&&(!g.duel||i>0))
    if(role<0)return {error:'This room is full. Ask the room owner to release a seat.'}
    r.keys[role]=key;g.linked=!!g.duel;g.revision++;dirty=true
   }
   if(upgradeAuction(g))dirty=true
   if(role>=0&&now-r.seen[role]>10000){r.seen[role]=now;dirty=true}
   if(type==='drop'){
-   if(role!==-1||![0,1].includes(m.seat)||!r.keys[m.seat])return {error:'Choose a guest seat to release.'}
+   if(role!==-1||!Number.isInteger(m.seat)||m.seat<0||m.seat>=r.keys.length||!r.keys[m.seat])return {error:'Choose a guest seat to release.'}
    r.keys[m.seat]=null;r.seen[m.seat]=0
-   if(g.duel)g.linked=false
+   if(g.duel)g.linked=r.keys.some(Boolean)
    g.revision++;dirty=true
   }else if(!['host','sync','join'].includes(type)){
-   if(type==='mode'&&r.keys.some(Boolean))return {error:'Release guest seats in the invite panel first.'}
+   if(['mode','configure'].includes(type)&&r.keys.some(Boolean))return {error:'Release guest seats in the invite panel first.'}
    const error=action(g,role,m)
    if(error)return {error}
+   if(['mode','configure'].includes(type)){r.keys=g.teams.map(()=>null);r.seen=g.teams.map(()=>0)}
    dirty=true
   }
   if(dirty){

@@ -36,7 +36,7 @@ async function openSeat(room,type){
 function accept(d){
  if(d.code!==code||d.state&&state&&d.state.rev<state.rev)return
  const wasOffline=!online
- online=true;role=d.role;connected=d.connected;taken=d.taken||[false,false]
+ online=true;role=d.role;connected=d.connected;taken=d.taken||d.connected.map(()=>false)
  if(d.state&&(!state||state.rev!==d.state.rev||wasOffline))render(d.state)
  if($('#seats'))updateSeats()
 }
@@ -83,16 +83,18 @@ async function enter(room,owner=false){
  }finally{loading=false}
 }
 async function send(type,seat,name,amount){
- if(!state||busy||loading)return
+ if(!state||busy||loading)return false
  const epoch=session
  busy=true
  try{
   const d=await request(code,{type,seat,name,amount,rev:state.rev})
-  if(epoch===session)accept(d)
+  if(epoch===session){accept(d);return true}
+  return false
  }catch(e){
-  if(e.released){leave();return}
+  if(e.released){leave();return false}
   notice(e.message)
   try{const d=await request(code,{type:'sync'});if(epoch===session)accept(d)}catch{}
+  return false
  }finally{busy=false}
 }
 function updateSeats(){
@@ -109,7 +111,7 @@ function updateSeats(){
 }
 function invite(){
  const url=link(code)
- popup(state.duel?'Invite friend':'Invite friends',`<p>${state.duel?'Send the link to your friend. You have the first team, and your friend takes the second.':'Send the same link to both managers. You control the auction.'}</p>
+ popup(state.duel&&state.teams.length===2?'Invite friend':'Invite friends',`<p>${state.duel?'Send the same link to '+(state.teams.length-1)+' friend'+(state.teams.length>2?'s':'')+'. You manage the first team; your friends take the remaining seats.':'Send the same link to both managers. You control the auction.'}</p>
  <input readonly aria-label="Invite link" value="${esc(url)}"><button id="copyLink" class="yellow">${icon('copy')}Copy invite link</button>
  <p>Or choose Join room and enter this code.</p>
  <button class="code" id="copyCode">${code} ${icon('copy')}</button><div id="seats"></div>`)

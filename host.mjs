@@ -12,28 +12,33 @@ function run(m,local){
  if(typeof code!=='string'||typeof key!=='string'||!/^[A-Z2-9]{7}$/.test(code)||!/^[A-Z2-9]{26}$/.test(key))return {error:'Invalid code or key.'}
  let room=rooms.get(code)
  if(type==='host'&&!room&&local){
-  room={g:fresh(undefined,true),host:key,keys:[null,null],seen:[0,0]};rooms.set(code,room)
+  const g=fresh(undefined,true)
+  if(m.players!==undefined||m.budget!==undefined){
+   const error=action(g,-1,{type:'configure',seat:m.players===undefined?2:m.players,amount:m.budget===undefined?100:m.budget,rev:g.revision})
+   if(error)return {error}
+  }
+  room={g,host:key,keys:g.teams.map(()=>null),seen:g.teams.map(()=>0)};rooms.set(code,room)
  }
  if(!room)return {error:'Room not found. Check your code and ask the host to open the game.'}
  let role=room.host===key?-1:room.keys.indexOf(key)
  if(key!==room.host&&role===-1){
   if(type!=='join')return {error:'Join the room first.'}
-  role=room.keys.findIndex((k,i)=>(!room.g.duel||i===1)&&(!k||(!room.g.duel&&Date.now()-room.seen[i]>25000)))
-  if(role<0)return {error:room.g.duel?'This 1v1 already has two players.':'Both manager seats are taken.'}
+  role=room.keys.findIndex((k,i)=>(!room.g.duel||i>0)&&(!k||(!room.g.duel&&Date.now()-room.seen[i]>25000)))
+  if(role<0)return {error:room.g.duel?'This room is full.':'Both manager seats are taken.'}
   room.keys[role]=key
   if(room.g.duel){room.g.linked=true;room.g.revision++}
  }
  if(role>=0)room.seen[role]=Date.now()
- if(type==='drop'&&role===-1&&[0,1].includes(m.seat)){
+ if(type==='drop'&&role===-1&&Number.isInteger(m.seat)&&m.seat>=0&&m.seat<room.keys.length&&room.keys[m.seat]){
   room.keys[m.seat]=null;room.seen[m.seat]=0
-  if(room.g.duel&&m.seat===1){room.g.linked=false;room.g.revision++}
+  if(room.g.duel){room.g.linked=room.keys.some(Boolean);room.g.revision++}
  }
  else if(!['host','join','sync'].includes(type)){
-  if(type==='mode'&&room.seen.some(t=>Date.now()-t<9000))return {error:'Remove connected players in the invite panel before switching modes.'}
+  if(['mode','configure'].includes(type)&&room.keys.some(Boolean))return {error:'Release guest seats in the invite panel before changing the room.'}
   const error=action(room.g,role,m);if(error)return {error}
-  if(type==='mode'){room.keys=[null,null];room.seen=[0,0]}
+  if(['mode','configure'].includes(type)){room.keys=room.g.teams.map(()=>null);room.seen=room.g.teams.map(()=>0)}
  }
- return {code,state:view(room.g),role,connected:room.seen.map(t=>Date.now()-t<9000)}
+ return {code,state:view(room.g),role,connected:room.seen.map(t=>Date.now()-t<9000),taken:room.keys.map(Boolean)}
 }
 createServer(async(req,res)=>{
  res.setHeader('cache-control','no-store')

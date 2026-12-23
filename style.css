@@ -129,3 +129,19 @@ dialog .code{font-size:1.45rem;letter-spacing:3px;height:54px;color:var(--gold)}
 @media(max-width:900px){.mobileMoney{display:flex;justify-content:space-around;gap:8px;margin-bottom:8px;font-size:.83rem;text-align:center;font-weight:600;overflow-wrap:anywhere}.mobileMoney span{color:var(--team)}}
 .brand,h1,h2,.position,.mystery,.reveal strong,.result strong,.budget b,.value strong{font-weight:900;font-synthesis:none}
 @media(max-width:500px){.reveal strong{font-size:1.26rem}.result strong{font-size:1.6rem}.brand{letter-spacing:-.5px}}
+
+/* Larger rooms retain the auction card and full-size team pitches. */
+.t2{--team:#ff9e53;--light:#ffd1a1;--shade:#ac4d12;--rgb:255,158,83}
+.t3{--team:#59a6ff;--light:#b1d8ff;--shade:#2159b6;--rgb:89,166,255}
+#arena.multiplayer{grid-template-columns:repeat(2,minmax(0,1fr))}
+#arena.multiplayer .lot{grid-area:auto;grid-row:1;grid-column:1/-1;width:min(100%,680px);justify-self:center}
+#arena.multiplayer .team{min-width:0}
+#arena.multiplayer .mobileMoney{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px;font-size:.83rem;font-weight:600}
+#arena.multiplayer .mobileMoney span{color:var(--team)}
+#hostForm select{width:100%;font:inherit;color:inherit;background:#181720;border:1px solid #4c4959;border-radius:9px;padding:12px;margin-bottom:12px}
+@media(min-width:1121px){
+ #arena.multiplayer.players3{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #arena.multiplayer.players4{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #arena.multiplayer .shirt{width:38px}
+}
+@media(max-width:610px){#arena.multiplayer{grid-template-columns:minmax(0,1fr)}}

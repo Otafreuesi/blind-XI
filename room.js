@@ -16,18 +16,20 @@ function resumeGame(){
  g.legacy=true
  return g
 }
-let game=resumeGame(),home=load('home')||random(),peer,wire,seatKeys=load('keys')||[null,null],links=[null,null],connectedCode='',peerReady,serverKey=load('serverKey')||random(26)
+let game=resumeGame(),home=load('home')||random(),peer,wire,seatKeys=game.teams.map((_,i)=>load('keys')?.[i]||null),links=game.teams.map(()=>null),taken=seatKeys.map(Boolean),connectedCode='',peerReady,serverKey=load('serverKey')||random(26)
+connected=game.teams.map(()=>false)
+if(game.duel)game.linked=seatKeys.some(Boolean)
 save('serverKey',serverKey);save('home',home)
 const urlCode=new URLSearchParams(location.search).get('room')?.toUpperCase()
 function setRoomStatus(msg){if($('#status'))$('#status').textContent=msg}
 function notifyGuests(){
- save('threeHints',game);render(view(game))
+ save('threeHints',game);render(view(game));updateSeats()
  links.forEach((w,i)=>{if(w?.open)w.send({state,seat:i,code})})
 }
 function updateSeats(){
  if(!$('#seats'))return
  $('#seats').innerHTML=state.teams.map((t,i)=>{
-  const mine=state.duel&&i===0,held=state.duel&&i===1&&state.linked
+  const mine=state.duel&&i===0,held=lan?taken[i]:!!seatKeys[i]
   return `<div class="item t${i}"><b>${i+1}</b><div>${esc(t.name)}<small>${mine?'You':connected[i]?'Connected':held?'Waiting for friend to reconnect':'Open seat'}</small></div>${!mine&&(connected[i]||held)?'<button class="plain" data-drop="'+i+'">'+(connected[i]?'Remove':'Release seat')+'</button>':''}</div>`
  }).join('')
  modal.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{
@@ -35,7 +37,7 @@ function updateSeats(){
  if(lan){api({type:'drop',seat:i}).then(accept).catch(err=>setRoomStatus(err.message));return}
  if(links[i]?.open)links[i].send({error:'The host released your seat.',removed:true})
  seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
- if(game.duel&&i===1){game.linked=false;game.revision++;notifyGuests()}
+ if(game.duel){game.linked=seatKeys.some(Boolean);game.revision++;notifyGuests()}
  updateSeats()
  })
 }
@@ -45,10 +47,11 @@ function bindGuest(c){
   if(!m||typeof m!=='object')return
   if(seat<0){
    if(m.type!=='join'||typeof m.key!=='string'||!/^[A-Z2-9]{26}$/.test(m.key))return
-   let i=game.duel?(!game.linked||seatKeys[1]===m.key?1:-1):seatKeys.indexOf(m.key)
+   let i=seatKeys.indexOf(m.key)
+   if(game.duel&&i===-1)i=seatKeys.findIndex((key,i)=>i>0&&!key)
    if(!game.duel&&i===-1)i=links.findIndex(w=>!w?.open)
-   if(i===-1){c.send({error:game.duel?'This 1v1 already has two players.':'Both managers are already in this room.',removed:true});return}
-   if(game.duel&&!game.linked){game.linked=true;game.revision++;notifyGuests()}
+   if(i===-1){c.send({error:game.duel?'This room is full.':'Both managers are already in this room.',removed:true});return}
+   if(game.duel&&!seatKeys[i]){game.linked=true;game.revision++;notifyGuests()}
    seat=i;seatKeys[i]=m.key;save('keys',seatKeys);links[i]=c;connected[i]=true;updateSeats()
    c.send({state,seat,code});return
   }
@@ -67,7 +70,7 @@ function loadPeer(){
  return peerReady
 }
 function stopPeer(){
- let old=peer;peer=null;wire=null;online=false;connectedCode='';connected=[false,false];links=[null,null];old?.destroy()
+ let old=peer;peer=null;wire=null;online=false;connectedCode='';connected=game.teams.map(()=>false);links=game.teams.map(()=>null);old?.destroy()
 }
 async function startPeer(target){
  try{
@@ -108,7 +111,7 @@ async function api(m){
 function accept(d){
  if(d.code!==code)return
  if(!online||d.role!==role||!state||d.state.rev>state.rev){role=d.role;online=true;render(d.state)}
- if(connected.join()!=d.connected.join()){connected=d.connected;updateSeats()}
+ connected=d.connected;taken=d.taken||d.connected;updateSeats()
 }
 async function connectLan(target){
  try{
@@ -122,8 +125,8 @@ async function connectLan(target){
 }
 function invite(){
  let url=local?code:base+'?room='+code
- const people=state.duel?'your friend':'both friends'
- popup(state.duel?'Invite friend':'Invite friends',`<p>${local?'Send '+people+' this same HTML file. Ask them to open it in a browser, choose Join room and enter this code. Keep this tab open.':lan?'Share this link with '+people+' on the same Wi-Fi. Keep the game server running.':'Send this link to '+people+'. Keep this tab open while you play.'}</p>
+ const people=state.duel?(state.teams.length===2?'your friend':'your '+(state.teams.length-1)+' friends'):'both friends'
+ popup(state.duel&&state.teams.length===2?'Invite friend':'Invite friends',`<p>${local?'Send '+people+' this same HTML file. Ask them to open it in a browser, choose Join room and enter this code. Keep this tab open.':lan?'Share this link with '+people+' on the same Wi-Fi. Keep the game server running.':'Send this link to '+people+'. Keep this tab open while you play.'}</p>
  <button class="code" id="copyCode">${code} ${icon('copy')}</button>${local?'':'<input aria-label="Invite link" readonly value="'+esc(url)+'"><button class="yellow" id="copyLink">Copy invite link</button>'}
  <p id="status" class="status">${lan?'Room open':'Connecting to online rooms…'}</p><div id="seats"></div>`)
  $('#copyCode').onclick=()=>{copy(code);setRoomStatus('Room code copied')}
@@ -145,12 +148,12 @@ function leave(){
 }
 async function send(type,seat,name,amount){
  let m={type,seat,name,amount,rev:state.rev}
- if(type==='mode'&&connected.some(Boolean))return notice('Remove connected players in the invite panel before switching modes.')
- if(lan){if(pending)return;pending=true;try{accept(await api(m))}catch(e){notice(e.message)}finally{pending=false};return}
+ if(['mode','configure'].includes(type)&&(lan?taken:seatKeys).some(Boolean)){notice('Release guest seats in the invite panel before changing the room.');return false}
+ if(lan){if(pending)return false;pending=true;try{accept(await api(m));return true}catch(e){notice(e.message);return false}finally{pending=false}}
  if(role===-1){
-  const err=action(game,-1,m);if(err)return notice(err)
-  if(type==='mode'){seatKeys=[null,null];save('keys',seatKeys)}
-  notifyGuests()
+  const err=action(game,-1,m);if(err){notice(err);return false}
+  if(['mode','configure'].includes(type)){seatKeys=game.teams.map(()=>null);links=seatKeys.slice();connected=seatKeys.map(Boolean);save('keys',seatKeys)}
+  notifyGuests();return true
  }
  else if(wire?.open)wire.send(m);else joinBox(code,'Connection lost. Join again.')
 }

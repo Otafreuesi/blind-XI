@@ -1,6 +1,6 @@
 # Blind XI
 
-A football blind auction for two managers. Build a 4-3-3 from 90 players rated 81–99. Reveal up to three clues, bid in millions and compare your final XIs. Play head-to-head or let a third person act as auctioneer.
+A football blind auction for 2–4 managers. Build a 4-3-3 from 90 players rated 81–99. Reveal up to three clues, bid in millions and compare your final XIs. Play head-to-head with up to four managers, or let a third person act as auctioneer for two managers.
 
 ## Run the multiplayer version
 
@@ -11,11 +11,11 @@ node site-build.mjs
 node site-test.mjs --serve
 ```
 
-After the tests pass, open http://127.0.0.1:8348/ and choose **Invite friend**. Open the invitation in a private window or a separate browser profile to test the second seat. The test server runs on this computer only and uses an in-memory database. Stop it with Ctrl+C.
+After the tests pass, open http://127.0.0.1:8348/ and choose **Host / invite**. Select 2, 3 or 4 total players (including the host) and a starting budget of €11M–€9,999M per team, then select Save & invite. Share the same invitation with the remaining managers. Open it in separate browser profiles to test the guest seats. The test server runs on this computer only and uses an in-memory database. Stop it with Ctrl+C.
 
 ## Standalone and local network play
 
-Run `node make.mjs` and open `dist/BlindXI.html` for shared-screen play. For devices on the same Wi-Fi, run `node dist/host.mjs` and follow the terminal instructions. See Guide.txt for game controls. Run `node test.mjs` and `node lan-test.mjs` after the standalone build.
+Run `node make.mjs` and open `dist/BlindXI.html` for shared-screen play. For devices on the same Wi-Fi, run `node dist/host.mjs` and follow the terminal instructions. See Guide.txt for game controls. Run `node test.mjs`, `node multiplayer-test.mjs` and `node lan-test.mjs` after the standalone build. A 2-, 3- or 4-manager room sells 22, 33 or 44 players respectively. Every manager builds a full XI. The host can resize an unstarted room before any guests join; release reserved seats and start a new auction to change an existing room.
 
 ## Editing and deployment
 

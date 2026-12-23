@@ -1,30 +1,31 @@
-BLIND XI    /    1v1 OR AUCTIONEER MODE
+BLIND XI    /    2–4 MANAGERS OR AUCTIONEER MODE
 
-1v1 WITH ONE FRIEND
-The new game opens in 1v1. If you see Auctioneer beside Auction room,
-tap it and switch to 1v1. Take turns on one screen, or use Invite friend
-to play on two devices. The room owner gets Team Alpha and the friend
-gets Team Bravo. Either player can reveal hints for both.
+PLAY WITH ONE TO THREE FRIENDS
+The game opens with two managers by default. Choose Host / invite, select
+2, 3 or 4 total managers (including you), and set the budget per team.
+Choose Save & invite and share the same code or link with your friends.
+The room owner gets the first team; guests take the other teams as they join.
+Wait for all your friends to join before bidding. Any manager can reveal hints.
 
-Bid or pass on your turn. After a bid, a pass sells the player to the
-leader. If you both pass before a bid, a new player comes up. If only
-one team needs the position, it signs the player for €1M. A bid wins
-automatically if the rival cannot legally raise. Tap Next player after
-the sale. No timer or third person is needed.
+Bid or pass on your turn. Passing withdraws you from the current lot.
+The leading bidder wins when all other eligible managers have passed or
+cannot raise. If everyone passes before a bid, a new player comes up.
+If only one team needs the position, it signs the player for €1M.
+Tap Next player after the sale. No timer or auctioneer is needed.
 
-THREE PEOPLE
-Tap 1v1 beside Auction room and switch to Auctioneer. One host can
-then manage sales for two friends. Switching starts a new game.
+AUCTIONEER MODE
+Tap the mode beside Auction room and switch to Auctioneer. One host can
+then manage sales for two friends. Switching starts a new two-team game.
 
 ON ONE SCREEN
-Open BlindXI.html in a browser. Rename both teams using the pencils.
+Open BlindXI.html in a browser. Rename the teams using the pencils.
 In Auctioneer mode the host taps the team that bids, then Sell player.
 You can play this way offline.
 
 USING A ROOM CODE
 Each person needs the original BlindXI.html file and an internet connection.
 Download and open the file in a full browser. On the host's device choose
-Invite friend. Wait for Room open and keep that tab open. Each guest
+Host / invite, select the settings, and save. Wait for Room open and keep that tab open. Each guest
 chooses Join room on their device and enters the seven-character code.
 Everyone must use this version. Online rooms use PeerJS for setup.
 Some networks block direct connections. For those, use Wi-Fi or one screen.
@@ -44,13 +45,13 @@ There are 90 players rated 81 or higher from older and newer generations.
 Hint 1 is a difficult fact. Tap Reveal for hint 2 about the
 player's football career and again for hint 3 about an achievement.
 You can bid at any stage. A sale reveals the player and any hidden clues.
-Both squads start with €100M by default. Before the first bid or pass,
-the room owner can use Edit budget to change it for both teams.
+All squads start with €100M by default. Set a custom budget in Host / invite
+or use Edit budget before the first bid or pass.
 Use the €1M step or choose Custom bid and enter the full price in millions.
 Keep at least €1M for each unfilled slot. An auctioneer can skip an unbid
 player, undo a bid or reverse the most recent sale before advancing.
 A signed player is revealed with an estimated peak ability score.
-Highest total after 22 sales wins. A tied score is a draw.
+Highest total after 22, 33 or 44 sales (11 per manager) wins. A tied score is a draw.
 
 To use your own static web host, upload BlindXI.html as index.html.
 The site uses room codes and invite links when served over HTTPS.

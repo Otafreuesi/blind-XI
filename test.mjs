@@ -234,3 +234,50 @@ for(let k=0;k<250;k++){
 }
 console.log('PASS: 250 full duels, 5500 automatic sales, turn limits, overbid protection and complete XIs')
 
+
+for(const n of [3,4]){
+ const owner=page(),guests=Array.from({length:n-1},()=>page())
+ owner.run('hostSetup()')
+ assert.ok(owner.nodes['#modal'].innerHTML.includes('4 players'))
+ owner.run("$('#playerCount').value='"+n+"';$('#hostBudget').valueAsNumber=175")
+ // Use actual setup submit handler; the simulated page has no real PeerJS network.
+ owner.run('startPeer=()=>{}')
+ await owner.run("$('#hostForm').onsubmit({preventDefault(){}})")
+ assert.equal(owner.run('state.budget'),175)
+ assert.equal(owner.run('state.teams.length'),n)
+ assert.ok(owner.nodes['#modal'].innerHTML.includes('your '+(n-1)+' friends'))
+ assert.equal(owner.nodes['#arena'].innerHTML.match(/class="shirt"/g).length,n*11)
+ assert.ok(owner.nodes['#arena'].innerHTML.includes('/ '+n*11))
+ function attach(index,key){
+  const events={},inbox=[]
+  owner.context.socket={open:true,on(k,fn){events[k]=fn},send(d){
+   inbox.push(d)
+   if(d.state&&guests[index]){
+    guests[index].context.msg=structuredClone(d)
+    guests[index].run('role=msg.seat;render(msg.state)')
+   }
+  }}
+  owner.run('bindGuest(socket)');events.data({type:'join',key:key.repeat(26)})
+  if(guests[index])guests[index].context.sendToRoom=events.data
+  return {events,inbox}
+ }
+ const connections=guests.map((_,i)=>attach(i,'XYZ'[i]))
+ assert.deepEqual(connections.map(c=>c.inbox[0].seat),Array.from({length:n-1},(_,i)=>i+1))
+ assert.ok(attach(n-1,'W').inbox[0].removed)
+ await owner.run("send('bid',0,undefined,15)")
+ for(let i=0;i<n-1;i++){
+  const c=guests[i]
+  assert.equal(c.run('state.turn'),i+1)
+  c.run("sendToRoom({type:'pass',seat:role,rev:state.rev})")
+ }
+ assert.equal(owner.run('state.sold'),true)
+ assert.equal(owner.run('state.teams[0].money'),160)
+ for(const c of guests)assert.equal(c.run('state.teams[0].money'),160)
+ connections.at(-1).events.close()
+ assert.ok(attach(n-1,'W').inbox[0].removed)
+ assert.equal(attach(n-2,'XYZ'[n-2]).inbox[0].seat,n-1)
+ await owner.run("send('reset')")
+ assert.equal(owner.run('state.teams.length'),n)
+ assert.equal(owner.run('state.budget'),175)
+}
+console.log('PASS: standalone host setup, 3/4 pitches, PeerJS seat allocation, full rooms, synchronized bids and reconnect')
