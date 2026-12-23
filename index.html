@@ -1,158 +1,272 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101015"><title>Blind XI · Football Auction</title>
-<style>*{box-sizing:border-box}
-:root{color-scheme:dark;--gold:#ffdc39;--panel:#1a1922;--line:#33313e;--muted:#aaa8b9;--heavy:Impact,Haettenschweiler,'Arial Narrow',sans-serif}
-body{margin:0;background:radial-gradient(ellipse 60% 80% at 50% 24%,#22183755,transparent),#0e0e14;color:#faf9ff;font:16px/1.4 "Segoe UI",Arial,sans-serif;min-height:100vh}
-button,input{font:inherit;color:inherit}button{background:none;border:none;cursor:pointer;border-radius:10px;padding:0;display:inline-flex;gap:9px;align-items:center;justify-content:center;font-weight:600;font-size:.91rem;transition:filter .18s,background .16s,transform .15s}
-button:disabled{cursor:default;opacity:.47}button:hover:not(:disabled){filter:brightness(1.2)}button:active:not(:disabled){transform:scale(.97)}button:focus-visible,input:focus{outline:2px solid white;outline-offset:3px}
+<meta name="theme-color" content="#0b1110"><title>Blind XI · Football Auction</title>
+<style>/* Blind XI — neutral surfaces, restrained team colors, and a clear auction hierarchy. */
+*{box-sizing:border-box}
+:root{
+ color-scheme:dark;
+ --bg:#0b1110;--panel:#111a18;--surface:#17221f;--line:#2a3934;
+ --text:#f1f5f2;--muted:#a0b0a9;--accent:#c7f36c;--gold:var(--accent);
+ --stadium:url(stadium.jpg);--radius:16px;--font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif
+}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:9px;background:none;padding:0;cursor:pointer;font-weight:650;font-size:.875rem;transition:background .15s,border-color .15s,opacity .15s}
+button:hover:not(:disabled){background:var(--surface);border-color:var(--line)}
+button:disabled{opacity:.46;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 [hidden]{display:none!important}
-.ico{width:19px;height:19px;flex-shrink:0}
-header{background:#121218;border-bottom:1px solid #2a2934}
-nav,main{width:min(1340px,93%);margin:auto}
+.ico{width:18px;height:18px;flex-shrink:0}
+header{border-bottom:1px solid var(--line);background:#0e1714}
+nav,main{width:min(1440px,calc(100% - 80px));margin-inline:auto}
 nav,.top,.identity,.teamname,.budget,.tools,.top>div,.formation,.dialogtop,#bottom,.budget span,.room{display:flex;align-items:center}
 nav,.top,.budget,.dialogtop,#bottom{justify-content:space-between}
-nav{height:clamp(68px,8.3vh,86px)}.brand{display:flex;align-items:center;font:2.15rem/1 var(--heavy);letter-spacing:.4px;transform:skewX(-10deg);-webkit-text-stroke:.65px}
-.brand svg{margin-right:9px;transform:skewX(10deg);width:48px}.brand span{color:var(--gold);margin-left:5px}
-.tools{gap:14px}.plain{padding:7px;color:#dcdae7}.square,.code{height:42px;min-width:43px;background:#1d1c25;border:1px solid #393844}
-.square:hover,.code:hover,.plain:hover,#bottom button:hover{background:#292835}
-.yellow{background:var(--gold);color:#17140c;padding:0 20px;height:43px;font-weight:750}
-.yellow:hover:not(:disabled){filter:brightness(1.07)}.yellow:disabled{opacity:1;background:#ffdb42;color:#413619}
-.top{margin:clamp(18px,3.5vh,38px) 0 clamp(17px,2.6vh,28px)}.top>div{gap:16px}
-h1,h2,.position,.reveal strong,.result strong{margin:0;line-height:1.12;font-family:var(--heavy);font-weight:400;text-transform:uppercase;letter-spacing:.65px}
-h1{font-size:clamp(2.1rem,3.1vw,2.85rem);transform:skewX(-8deg)}
-#role,.number,.skip,.code{display:inline-flex;align-items:center}
-#role{background:#332d1c;border:1px solid #645326;color:var(--gold);gap:7px;border-radius:7px;font-size:.86rem;padding:5px 10px;font-weight:600}
-#role .ico,.code .ico{width:16px;height:16px}
-.code{font-weight:500;color:#b9b7c6;padding:0 14px;gap:12px;height:39px}.code b{color:white;letter-spacing:1.6px;font-size:.99rem}.join{color:#bbb9c9}
-#arena{display:grid;grid-template-columns:1fr 1.42fr 1fr;gap:clamp(14px,1.6vw,25px)}
-section{min-width:0;border-radius:20px;border:1px solid var(--line);overflow:hidden;background:var(--panel);box-shadow:0 10px 26px #0001}
-.t0{--team:#a476ff;--light:#ccacff;--shade:#5825bf;--rgb:157,102,255}
-.t1{--team:#39ddbe;--light:#89ffed;--shade:#007e72;--rgb:40,224,189}
-.team{display:flex;flex-direction:column;padding:0 clamp(13px,1.45vw,22px);background:linear-gradient(160deg,rgba(var(--rgb),.095),transparent 32%),#191921}
-.identity{gap:13px;padding:clamp(17px,2.5vh,28px) 0 clamp(14px,2.3vh,24px);border-bottom:1px solid #ffffff17}
-.crest{width:clamp(41px,3.6vw,54px);flex-shrink:0}
-.teamname{font-size:clamp(1.14rem,1.55vw,1.42rem);font-weight:720;gap:7px;letter-spacing:-.45px;overflow-wrap:anywhere;line-height:1.2}
-.edit{color:var(--muted);padding:4px}.edit .ico{width:15px;height:15px}
-small{font-size:.87rem;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:5px}
-small .ico{width:16px;height:16px}
-.budget{padding:clamp(10px,1.8vh,19px) 0}.budget span{gap:8px;color:#cac8d7;font-size:.93rem}
-.budget b{font-family:var(--heavy);font-weight:400;font-size:1.65rem;color:var(--team);letter-spacing:.55px}
-.pitch{position:relative;flex:1;min-height:355px;overflow:hidden;border-radius:12px;border:1.5px solid rgba(var(--rgb),.245);background:repeating-linear-gradient(0deg,#ffffff04 0%,#ffffff04 10%,#00000005 10%,#00000005 20%),radial-gradient(ellipse at center,rgba(var(--rgb),.12),rgba(var(--rgb),.048)),#13131e}
-.lines{width:100%;height:100%;position:absolute;inset:0;color:rgba(var(--rgb),.21)}
-.slot{position:absolute;width:25%;display:flex;flex-direction:column;gap:2px;transform:translate(-50%,-50%);font-size:.8rem;color:#f4f2fc;font-weight:650;text-shadow:0 1px 4px #111}
-.slot:active:not(:disabled){transform:translate(-50%,-50%)}
-.slot span{max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.slot.filled span{padding:2px 5px;background:#11121ddd;border-radius:4px}.shirt{width:clamp(35px,3.22vw,48px);filter:drop-shadow(0 3px 5px #0004)}
-.s0,.s2{top:18%}.s1{top:11%}.s0,.s3{left:18%}.s1,.s4,.s10{left:50%}.s2,.s5{left:82%}.s3,.s5{top:40%}.s4{top:47%}.s6,.s9{top:63%}.s6{left:13%}.s7,.s8{top:70%}.s7{left:37%}.s8{left:63%}.s9{left:87%}.s10{top:89%}
-.formation{height:clamp(47px,6.6vh,66px);color:#dbdbe7;gap:10px;width:100%;justify-content:start;letter-spacing:1px}
-.formation .ico{color:var(--team);width:22px;height:22px}.formation span{margin-left:auto;color:#bfbccb;font-weight:500;letter-spacing:0;font-size:.87rem}
-.lot{position:relative;display:flex;flex-direction:column;border-color:#484254}
-.photo{position:relative;isolation:isolate;background:#231743 url(stadium.jpg) center 20%/cover;min-height:clamp(172px,24vh,255px);display:flex;align-items:center;justify-content:center;flex:1}
-.photo:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 56%,#1818205c 76%,var(--panel) 100%);z-index:-1}
-.number,.skip{position:absolute;top:15px;line-height:1.2;border:1px solid #ffffff32;background:#101017b8;padding:7px 11px;border-radius:7px;font-size:.81rem;gap:5px;font-weight:650}
-.number{left:16px;letter-spacing:1px}.number em{color:#c4bfd1;font-style:normal}
-.skip{right:16px}.skip .ico{width:15px;height:15px}
-.mystery{font:clamp(3.6rem,8vh,5.2rem)/1 var(--heavy);transform:translateY(-7%) skewX(-7deg);color:white;text-shadow:0 0 25px #b19aff55}
-.position{position:absolute;bottom:4%;font-size:clamp(1.65rem,3.6vh,2.5rem);transform:skewX(-7deg);letter-spacing:1.1px;text-shadow:0 2px 12px black}
-.deck{padding:clamp(10px,1.8vh,20px) clamp(16px,1.65vw,26px) clamp(15px,2.45vh,26px)}
-.hints{display:grid;gap:10px}.hint{background:#24232f;border:1px solid #353442;border-radius:11px;display:flex;align-items:center;gap:13px;padding:clamp(10px,1.5vh,16px) 15px}
-.bulb{color:#c29dff;background:#3c3057;width:35px;height:35px;display:grid;place-items:center;border-radius:10px;flex-shrink:0}
-label{display:block;font-size:.76rem;letter-spacing:1.3px;text-transform:uppercase;color:#c39fff;font-weight:750}
-p{margin:0}.hint p{font-size:1rem;line-height:1.35;color:#f0eff7;margin-top:3px}
-.value{display:flex;align-items:center;gap:16px;text-align:center;margin:clamp(12px,2vh,23px) 0}
-.value:before,.value:after{content:"";height:1px;background:#373542;flex:1}
-.value label{color:#bbb8c8}.value strong{font:clamp(2rem,4.4vh,2.9rem)/1.16 var(--heavy);display:block;letter-spacing:1px;margin-top:3px}
-.value span{color:var(--team);font-size:.88rem;font-weight:650}
-.offers,.sell{display:flex;gap:11px}
-.offer{border:1px solid rgba(var(--rgb),.5);background:rgba(var(--rgb),.125);color:var(--team);flex:1;padding:9px 12px;min-height:clamp(45px,5.8vh,56px);justify-content:space-evenly;flex-wrap:wrap;gap:4px 8px;overflow-wrap:anywhere}
-.offer:hover:not(:disabled){background:rgba(var(--rgb),.21)}.offer b{font-weight:750;white-space:nowrap}
-.sell{margin-top:12px}.sell .yellow{flex:1;font-size:1rem}.sell button{height:clamp(45px,6vh,56px)}.sell .square{width:14%;background:#292834}
-#bottom{margin:12px auto 22px;gap:4px}#bottom button{color:#b7b5c7;padding:9px 7px;font-weight:500}#bottom small{margin:0;min-width:24px;height:22px;justify-content:center;background:#292833;border-radius:6px}
-.revealed:before{background:linear-gradient(#17171f44,#17171fcf 58%,var(--panel))}
-.reveal{text-align:center;margin-top:8px;text-shadow:0 2px 12px #000}.reveal strong{font-size:clamp(1.5rem,2.6vw,2.35rem)}
-.reveal label,.result>.ico{color:var(--gold)}.revealed .position{font-size:1.2rem;color:#dcd3ef}
-.result{text-align:center}.result>.ico{display:block;margin:6px auto;width:35px;height:35px}.result strong{font-size:2rem}.result p{color:var(--team);display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
-.wait{text-align:center;color:var(--muted);margin:14px auto 0}
-dialog{background:#1c1b25;border:1px solid #423e50;width:min(440px,93vw);padding:24px;color:white;border-radius:18px;box-shadow:0 16px 60px #0008}
-dialog::backdrop{background:#05050bba;backdrop-filter:blur(6px)}h2{font-size:1.9rem}.dialogtop{margin-bottom:18px}
-dialog p{margin:12px 0;color:#cac8d7;line-height:1.5}dialog b{color:white}dialog button:not(.plain),input{width:100%;margin-top:10px}input{padding:12px;border-radius:9px;border:1px solid #4b4859;background:#111118}
-.item{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:12px;align-items:center;font-weight:600}.item b{width:34px;color:var(--team)}.item div{flex:1;overflow-wrap:anywhere}.item small{font-weight:400}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#f7f6ff;color:#15141c;padding:12px 20px;border-radius:12px;display:none;box-shadow:0 4px 26px #0005;z-index:8}#toast.show{display:block}
-dialog .code{font-size:1.45rem;letter-spacing:3px;height:54px;color:var(--gold)}.status{font-size:.88rem;color:var(--muted)}
-@media(max-height:800px) and (min-width:901px){.top{margin:14px 0}nav{height:62px}.photo{min-height:155px}.hint{padding:8px 12px}.hint p{line-height:1.25}.value{margin:10px 0}.pitch{min-height:336px}.deck{padding:9px 17px 16px}.shirt{width:38px}.sell{margin-top:9px}.offer,.sell button{min-height:42px;height:auto}.position{font-size:1.65rem}.mystery{font-size:3.3rem}}
-@media(max-width:1120px){nav,main{width:96%}#arena{gap:12px;grid-template-columns:1fr 1.55fr 1fr}.identity{gap:8px}.offer{font-size:.86rem;padding:9px 5px}.hint{padding:10px}.team{padding:0 12px}}
-@media(max-width:900px){nav,main{width:94%;max-width:700px}#arena{grid-template-columns:1fr 1fr;gap:16px}.lot{grid-area:1/1/2/3}.photo{min-height:clamp(170px,41vw,265px)}.mystery{font-size:3.7rem}.shirt{width:39px}.top{margin:18px 0}.top>div{gap:9px}.code span{display:none}.tools{gap:7px}.brand{font-size:1.75rem}.brand svg{width:40px}.hint{padding:10px 14px}.value{margin:13px 0}.deck{padding-top:10px}.offer{font-size:.95rem}.tools .plain span{display:none}}
-@media(max-width:610px){.tools .yellow{padding:0 11px;font-size:.85rem}.square,.tools .yellow{height:38px;min-width:36px}.tools .plain{padding:4px}.brand{font-size:1.45rem}.brand svg{width:34px;margin-right:5px}h1{font-size:1.7rem}.top{flex-wrap:wrap;gap:10px}.top>div{width:100%;justify-content:space-between}.room{flex-direction:row-reverse}.code span{display:inline}.code{height:30px;border:none;background:none;padding:0;gap:7px;font-size:.84rem}.join{padding:2px 0}.top{margin:14px 0 10px}.deck{padding:10px 12px 14px}.hint{gap:10px;padding:9px}.hint p{font-size:.94rem}.photo{min-height:165px}.offers{gap:7px}.offer{font-size:.875rem}#arena{grid-template-columns:1fr}.lot{grid-area:auto;grid-row:1}.pitch{min-height:410px}.team{padding:0 17px}.identity{padding:16px 0}.shirt{width:43px}.number,.skip{font-size:.75rem;padding:6px 8px;top:12px}.number{left:12px}.skip{right:12px}#bottom button{font-size:.81rem;gap:5px}.position{font-size:1.6rem}#role{font-size:.8rem}.value strong{font-size:2rem}.sell button{height:45px}}
-@media(max-width:380px){.tools .yellow .ico{display:none}.brand svg{width:29px}.tools{gap:4px}.hint .bulb{display:none}}
-.mobileMoney{display:none}
-.mode{color:inherit;font-size:inherit;gap:6px}
-.yellow.wide{width:100%;font-size:1rem;height:48px}
-.duel{text-align:center;overflow-wrap:anywhere}
-.duel [role=status]{font-weight:700;color:var(--team);margin:0 0 10px}
-.duel .offers button{font-size:1rem;height:47px}
-.duel .offers .yellow{flex:1}
-.duel .pass{background:#302e3b;border:1px solid #565061;width:32%}
-.duel .offers button:disabled{opacity:.55}
-.duel p{margin-top:10px;font-size:.89rem;color:#c6c3d4}
-#editBudget,.customBid{background:#292836;border:1px solid #494658;color:#f4f2fb;display:flex;align-items:center;gap:7px;white-space:nowrap}
-#editBudget{min-height:39px;padding:0 13px}
+nav{height:72px}
+.brand{display:flex;align-items:center;font:800 1.5rem/1 var(--font);letter-spacing:-.065em;white-space:nowrap}
+.brand svg{width:39px;height:36px;margin-right:11px}
+.brand span{color:var(--accent);margin-left:3px}
+.tools{gap:12px}
+.plain{padding:9px 12px;color:var(--muted)}
+.square,.code,#editBudget,.customBid,.pass{background:var(--surface);border:1px solid var(--line)}
+.square{height:43px;min-width:43px;color:var(--muted)}
+.yellow{background:var(--accent);color:#14200a;height:43px;padding:0 18px;font-weight:750;border:1px solid var(--accent)}
+.yellow:hover:not(:disabled){background:#d6ff92;border-color:#d6ff92}
+.yellow:disabled{opacity:.5}
+.top{margin:29px 0 21px;gap:16px}
+.top>div{gap:12px;min-width:0}
+h1,h2,.position,.reveal strong,.result strong{margin:0;font-family:var(--font);font-weight:750;letter-spacing:-.045em;line-height:1.15}
+h1{font-size:clamp(1.5rem,2.3vw,2rem)}
+h2{font-size:1.35rem}
+#role{display:inline-flex;align-items:center;gap:7px;max-width:50%;padding:5px 9px;border:1px solid var(--line);border-radius:7px;color:var(--muted);background:var(--panel);font-size:.8rem;overflow-wrap:anywhere}
+#role .ico,.code .ico{width:15px;height:15px}
+.mode{font-size:inherit;color:inherit;border:0;gap:5px}
+.mode:hover:not(:disabled){background:none;border-color:transparent;color:var(--text)}
+.room{gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.code{display:inline-flex;align-items:center;gap:10px;padding:0 11px;height:39px;color:var(--muted);font-weight:500;white-space:nowrap}
+.code b{font-size:.88rem;font-weight:750;letter-spacing:.1em;color:var(--text)}
+.join{white-space:nowrap}
+#editBudget{height:39px;padding:0 11px;white-space:nowrap}
 #editBudget .ico,.customBid .ico{width:16px;height:16px}
-#editBudget .ico{color:var(--gold)}
-.duel .offers .pass{width:21%}
-.duel .offers .customBid{padding:0 15px;font-size:.94rem}
-.duel .offers .yellow{padding:0 10px;white-space:nowrap}
+#arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,1.33fr) minmax(0,1fr);gap:18px;align-items:stretch}
+section{min-width:0;border-radius:var(--radius);border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.t0{--team:#a9b9ff;--light:#d0d9ff;--shade:#7185c5;--rgb:169,185,255}
+.t1{--team:#69dbc9;--light:#b3f4e9;--shade:#379589;--rgb:105,219,201}
+.t2{--team:#ffbf83;--light:#ffdfbf;--shade:#c8804c;--rgb:255,191,131}
+.t3{--team:#ed9fc4;--light:#f8cde0;--shade:#b76693;--rgb:237,159,196}
+.team{display:flex;flex-direction:column;padding:17px;position:relative;transition:border-color .15s}
+.team.current{border-color:rgba(var(--rgb),.65)}
+.team.current:before{position:absolute;content:"";left:17px;right:17px;top:0;height:2px;background:var(--team);border-radius:0 0 3px 3px}
+.identity{gap:11px;min-width:0;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.identity>div{min-width:0;flex:1}
+.crest{width:36px;height:39px;flex-shrink:0}
+.teamname{gap:4px;flex-wrap:wrap;font-size:clamp(.98rem,1.4vw,1.16rem);font-weight:720;letter-spacing:-.025em;overflow-wrap:anywhere;line-height:1.25}
+.edit{color:var(--muted);padding:4px;flex-shrink:0}
+.edit .ico{width:14px;height:14px}
+small{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:500;color:var(--muted);margin-top:3px}
+small .ico{width:14px;height:14px}
+.budget{padding:13px 0 14px;gap:8px}
+.budget span{gap:7px;color:var(--muted);font-size:.82rem}
+.budget span .ico{width:16px;height:16px}
+.budget b{font-size:clamp(1.15rem,1.65vw,1.55rem);font-weight:730;font-variant-numeric:tabular-nums;letter-spacing:-.05em;color:var(--text);white-space:nowrap}
+.pitch{position:relative;flex:1;min-height:342px;overflow:hidden;border-radius:11px;border:1px solid #35463e;background:#14221d}
+.lines{position:absolute;inset:0;width:100%;height:100%;color:#64796b;opacity:.54}
+.slot{position:absolute;width:24%;display:flex;flex-direction:column;gap:3px;transform:translate(-50%,-50%);font-size:.68rem;line-height:1.15;color:#a6b6ac;font-weight:650;letter-spacing:.01em}
+.slot:hover:not(:disabled){background:rgba(var(--rgb),.07);border-color:rgba(var(--rgb),.2)}
+.slot span{max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.slot.filled span{color:var(--text);padding:2px 4px;background:#0c1411d9;border-radius:4px}
+.shirt{width:clamp(33px,3.0vw,43px)}
+.slot:not(.filled) .shirt path:first-child{fill:#283931;stroke:rgba(var(--rgb),.60);stroke-width:1.2}
+.slot:not(.filled) .shirt path:nth-child(2){stroke:rgba(var(--rgb),.55)}
+.slot:not(.filled) .shirt path:nth-child(3),.slot:not(.filled) .shirt path:nth-child(4){opacity:0}
+.slot:not(.filled) .shirt text{fill:rgba(var(--rgb),.63);font-weight:600}
+.slot.filled .shirt text{fill:#0f1c15;font-weight:800}
+.s0,.s2{top:18%}.s1{top:11%}.s0,.s3{left:18%}.s1,.s4,.s10{left:50%}.s2,.s5{left:82%}.s3,.s5{top:40%}.s4{top:47%}.s6,.s9{top:63%}.s6{left:13%}.s7,.s8{top:70%}.s7{left:37%}.s8{left:63%}.s9{left:87%}.s10{top:89%}
+.formation{width:100%;margin-top:12px;padding:7px 0 0;height:30px;color:var(--muted);justify-content:start;gap:8px;font-size:.81rem;font-weight:600}
+.formation:hover:not(:disabled){background:none;color:var(--text);border-color:transparent}
+.formation .ico{width:18px;height:18px}
+.formation span{margin-left:auto;color:var(--team);font-size:.81rem}
+.lot{display:flex;flex-direction:column;border-color:#3b4d41;position:relative}
+.photo{position:relative;isolation:isolate;background:linear-gradient(180deg,#0c1710b0,#0c1a12d9 70%,#101a18),var(--stadium) center 40%/cover;min-height:200px;display:flex;align-items:center;justify-content:center;padding:27px 16px 49px;flex:1}
+.number,.skip{position:absolute;top:15px;display:inline-flex;align-items:center;line-height:1.2;background:#101a16c9;border:1px solid #78877a45;padding:7px 10px;border-radius:7px;font-size:.73rem;font-weight:650;gap:6px;font-variant-numeric:tabular-nums}
+.number{left:15px;letter-spacing:.045em}
+.number em{color:#aebdb4;font-style:normal;font-weight:500}
+.skip{right:15px;color:var(--text)}
+.skip .ico{width:14px;height:14px}
+.mystery{display:grid;place-items:center;width:78px;height:78px;border-radius:28px;border:1px solid #c7f36c64;background:#1d3020be;color:var(--accent);font:500 3rem/1 var(--font);letter-spacing:-.06em;box-shadow:0 8px 24px #07120d40}
+.position{position:absolute;bottom:19px;font-size:clamp(1.15rem,2.4vw,1.65rem);text-align:center;color:var(--text)}
+.lotProgress{position:absolute;inset:auto 0 0;height:3px;background:#34443c}
+.lotProgress span{display:block;height:100%;background:var(--accent);transition:width .3s}
+.deck{padding:18px}
+.hints{display:grid;gap:8px}
+.hint,.covered{border:1px solid var(--line);border-radius:9px;background:var(--surface);padding:10px 12px;display:flex;align-items:center;gap:10px;min-height:47px}
+.hint{align-items:flex-start}
+.bulb{display:grid;place-items:center;flex-shrink:0;width:30px;height:30px;background:#24332b;color:var(--accent);border-radius:7px;margin-top:1px}
+.bulb .ico{width:17px;height:17px}
+label{display:block;font-size:.73rem;letter-spacing:.055em;text-transform:uppercase;color:var(--muted);font-weight:700}
+p{margin:0}
+.hint p{font-size:.92rem;line-height:1.45;color:var(--text);margin-top:3px}
+.covered{width:100%;justify-content:flex-start;text-align:left;color:var(--text);font-weight:600}
+.covered .ico{color:var(--accent);margin:0 7px}
+.covered b{margin-left:auto;font-weight:650;color:var(--accent);font-size:.8rem;white-space:nowrap}
+.covered:hover:not(:disabled){background:#223326;border-color:#566a44}
+.covered:disabled{opacity:1;color:#788981;background:#131d19;border-color:#27352f}
+.covered:disabled .ico,.covered:disabled b{color:#788981;font-weight:500}
+.value{display:flex;align-items:center;gap:14px;text-align:center;margin:16px 0}
+.value:before,.value:after{content:"";height:1px;flex:1;background:var(--line)}
+.value label{font-size:.72rem;letter-spacing:.06em}
+.value strong{display:block;color:var(--text);font:760 clamp(1.9rem,4vw,2.6rem)/1.1 var(--font);letter-spacing:-.065em;font-variant-numeric:tabular-nums;margin-top:5px}
+.value span{display:block;color:var(--team);font-size:.8rem;font-weight:650;margin-top:3px}
+.offers,.sell{display:flex;gap:8px}
+.offer{border:1px solid rgba(var(--rgb),.35);background:rgba(var(--rgb),.07);color:var(--team);padding:9px 10px;min-height:44px;justify-content:space-between;flex-wrap:wrap;gap:4px;overflow-wrap:anywhere}
+.offer:hover:not(:disabled){background:rgba(var(--rgb),.12);border-color:rgba(var(--rgb),.6)}
+.offer b{white-space:nowrap}
 .manualOffer{display:flex;flex-direction:column;flex:1;gap:7px;min-width:0}
-.manualOffer .customBid{height:38px;font-size:.88rem}
-.manualOffer .customBid .ico{color:var(--team)}
-.amountField{display:flex;align-items:center;gap:5px;border:1px solid #494658;background:#111118;margin:10px 0 6px;padding:8px 15px;border-radius:10px;color:#c4bfcd;font-weight:650;font-size:1.45rem}
-.amountField:focus-within{border-color:var(--gold)}
-.amountField input{margin:0;border:0;outline:0;padding:4px 0;min-width:0;font-size:1.6rem;text-align:center;color:white;font-weight:750;appearance:textfield}
+.manualOffer .customBid{min-height:38px;font-size:.8rem}
+.sell{margin-top:12px}
+.sell .yellow{flex:1}
+.sell button{height:45px}
+.duel{text-align:center;overflow-wrap:anywhere}
+.duel [role=status]{font-size:.9rem;font-weight:700;color:var(--team);margin:0 0 11px}
+.duel .offers button{height:45px;font-size:.87rem}
+.duel .offers .yellow{flex:1;padding-inline:9px;white-space:nowrap}
+.duel .offers .customBid{padding-inline:11px;white-space:nowrap}
+.duel .offers .pass{width:22%;min-width:62px}
+.duel p{margin-top:11px;font-size:.79rem;color:var(--muted);line-height:1.4}
+.yellow.wide{width:100%;height:46px}
+.mobileMoney{display:none}
+#bottom{margin:15px 0 30px;gap:8px}
+#bottom button{padding:7px 9px;color:var(--muted);font-size:.83rem}
+#bottom small{margin:0;min-width:23px;height:22px;justify-content:center;background:var(--surface);border-radius:5px;color:var(--muted)}
+.revealed{background:linear-gradient(180deg,#0c1812dc,#0c1b13ee),var(--stadium) center/cover}
+.reveal{text-align:center;overflow-wrap:anywhere}
+.reveal label,.result>.ico{color:var(--accent)}
+.reveal strong{display:block;font-size:clamp(1.35rem,2.5vw,2rem);margin-top:6px}
+.revealed .position{font-size:1rem;color:var(--muted);font-weight:600;letter-spacing:0}
+.result{text-align:center}
+.result>.ico{display:block;margin:4px auto 9px;width:31px;height:31px}
+.result strong{font-size:1.6rem}
+.result p{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);color:var(--team)}
+.wait,.loading{font-size:.9rem;color:var(--muted);text-align:center;margin:12px 0}
+dialog{width:min(438px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:1px solid #3b4c42;border-radius:var(--radius);color:var(--text);box-shadow:0 16px 56px #0007;padding:22px}
+dialog::backdrop{background:#080d0bbd;backdrop-filter:blur(4px)}
+.dialogtop{gap:12px;margin-bottom:16px}
+.dialogtop .plain{padding:7px}
+dialog p{margin:12px 0;color:var(--muted);font-size:.9rem;line-height:1.55}
+dialog b{color:var(--text)}
+dialog button:not(.plain),dialog input,dialog select{width:100%;margin-top:9px}
+input,select{padding:11px 12px;border:1px solid #3c4d43;background:#0e1713;border-radius:9px;min-width:0;font-size:.93rem}
+input[readonly]{font-size:.8rem;color:var(--muted)}
+#hostForm label{margin-top:15px}
+#hostForm select{height:44px;margin-bottom:4px}
+.amountField{display:flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid #3c4d43;background:#0e1713;border-radius:9px;color:var(--muted);font-size:1.35rem;font-weight:650;margin:9px 0}
+.amountField:focus-within{border-color:var(--accent)}
+.amountField input{margin:0;padding:4px 0;min-width:0;border:0;outline:0;text-align:center;font-size:1.5rem;color:var(--text);background:transparent;font-weight:750;appearance:textfield}
 .amountField input::-webkit-inner-spin-button{appearance:none}
-#moneyForm .range{color:#cecad8;font-size:.87rem;margin:0 0 14px}
-#moneyForm button:disabled{opacity:.5}
-#moneyError{color:#ffab9f;font-size:.94rem}
-@media(max-width:1120px){.top>div{gap:8px}.duel .offers .customBid{padding:0 9px}.duel .offers{gap:7px}}
-@media(max-width:760px){.top{flex-wrap:wrap;gap:10px}.top>div{width:100%;justify-content:space-between}.room{flex-direction:row-reverse}.room .code span{display:none}#editBudget{font-size:.84rem;min-height:33px;padding:0 8px}.room .join{font-size:.84rem}}
-@media(max-width:430px){.duel .offers .customBid{padding:0 9px}.duel .offers .customBid .ico{display:none}.duel .offers button,.duel .offers .customBid{font-size:.88rem}.room .code{gap:4px}.room .code b{font-size:.86rem}.room .code .ico{width:14px}}
-@media(max-width:365px){#editBudget .ico,.manualOffer .customBid .ico{display:none}.duel .offers{flex-wrap:wrap}.duel .offers .pass{flex:1 0 100%}.manualOffer .customBid{font-size:.8rem}}
-#role{overflow-wrap:anywhere;max-width:48%}
-.hints{gap:8px}
-.hint{padding:9px 12px;gap:11px}
-.covered{width:100%;min-height:45px;text-align:left;padding:9px 15px;border:1px solid #7354a0;background:#322646;color:#dfcaff;gap:12px;font-size:.91rem}
-.covered .ico{margin:0 5px}.covered b{margin-left:auto;font-size:.84rem}
-.covered:disabled{opacity:1;color:#aaa7bc;background:#21212b;border-color:#343440}
-.covered:disabled b{font-weight:500;color:#a8a6b9}
-.hint:nth-child(2) label,.hint:nth-child(2) .bulb{color:#68e5cb}
-.hint:nth-child(2) .bulb{background:#1c403f}
-.hint:nth-child(3) label,.hint:nth-child(3) .bulb{color:#ffdc61}
-.hint:nth-child(3) .bulb{background:#493b24}
-@media(max-width:500px){.covered{gap:6px;padding:8px;font-size:.84rem}.covered b{font-size:.79rem}.hint{padding:8px 10px}}
-@media(max-width:355px){.covered .ico{display:none}}
-@media(max-width:900px){.mobileMoney{display:flex;justify-content:space-around;gap:8px;margin-bottom:8px;font-size:.83rem;text-align:center;font-weight:600;overflow-wrap:anywhere}.mobileMoney span{color:var(--team)}}
-.brand,h1,h2,.position,.mystery,.reveal strong,.result strong,.budget b,.value strong{font-weight:900;font-synthesis:none}
-@media(max-width:500px){.reveal strong{font-size:1.26rem}.result strong{font-size:1.6rem}.brand{letter-spacing:-.5px}}
+#moneyForm .range{font-size:.79rem;color:var(--muted);margin:0 0 13px}
+#moneyError{color:#ffb0a6;font-size:.85rem}
+.item{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:11px 0;font-size:.88rem;font-weight:600}
+.item>b{width:28px;color:var(--team)}
+.item div{flex:1;overflow-wrap:anywhere}
+.item small{font-size:.78rem;color:var(--muted)}
+.item .plain{font-size:.78rem;padding:5px 7px}
+dialog .code{height:49px;letter-spacing:.13em;color:var(--accent);font-size:1.15rem;justify-content:center}
+.status{font-size:.82rem}
+#toast{position:fixed;z-index:8;bottom:20px;left:50%;transform:translateX(-50%);display:none;max-width:calc(100vw - 24px);padding:12px 18px;background:var(--text);color:#132019;border-radius:9px;box-shadow:0 8px 25px #0004;font-size:.9rem;text-align:center}
+#toast.show{display:block}
 
-/* Larger rooms retain the auction card and full-size team pitches. */
-.t2{--team:#ff9e53;--light:#ffd1a1;--shade:#ac4d12;--rgb:255,158,83}
-.t3{--team:#59a6ff;--light:#b1d8ff;--shade:#2159b6;--rgb:89,166,255}
+/* Keep the auction and all manager squads easy to reach at larger room sizes. */
 #arena.multiplayer{grid-template-columns:repeat(2,minmax(0,1fr))}
-#arena.multiplayer .lot{grid-area:auto;grid-row:1;grid-column:1/-1;width:min(100%,680px);justify-self:center}
-#arena.multiplayer .team{min-width:0}
-#arena.multiplayer .mobileMoney{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px;font-size:.83rem;font-weight:600}
-#arena.multiplayer .mobileMoney span{color:var(--team)}
-#hostForm select{width:100%;font:inherit;color:inherit;background:#181720;border:1px solid #4c4959;border-radius:9px;padding:12px;margin-bottom:12px}
-@media(min-width:1121px){
- #arena.multiplayer.players3{grid-template-columns:repeat(3,minmax(0,1fr))}
- #arena.multiplayer.players4{grid-template-columns:repeat(4,minmax(0,1fr))}
- #arena.multiplayer .shirt{width:38px}
+#arena.multiplayer .lot{grid-area:1/1/2/-1;width:min(100%,650px);justify-self:center}
+#arena.multiplayer .mobileMoney{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px;font-size:.75rem}
+.mobileMoney span{padding:4px 8px;border:1px solid rgba(var(--rgb),.25);border-radius:6px;color:var(--team);overflow-wrap:anywhere}
+@media (min-width:1200px){
+ #arena.multiplayer.players3{grid-template-columns:minmax(340px,1.4fr) repeat(3,minmax(0,1fr))}
+ #arena.multiplayer.players3 .lot{grid-area:1/1/2/2;width:100%;align-self:stretch}
+ #arena.multiplayer.players3 .team{padding:13px}
+ #arena.multiplayer.players3 .shirt{width:34px}
+ #arena.multiplayer.players3 .mobileMoney{display:none}
+ #arena.multiplayer.players4{grid-template-columns:minmax(0,1fr) minmax(390px,1.34fr) minmax(0,1fr);grid-template-rows:auto auto}
+ #arena.multiplayer.players4 .lot{grid-area:1/2/3/3;width:100%;align-self:start;position:sticky;top:18px}
+ #arena.multiplayer.players4 .team.t0{grid-area:1/1/2/2}
+ #arena.multiplayer.players4 .team.t1{grid-area:1/3/2/4}
+ #arena.multiplayer.players4 .team.t2{grid-area:2/1/3/2}
+ #arena.multiplayer.players4 .team.t3{grid-area:2/3/3/4}
+ #arena.multiplayer.players4 .team{padding:12px}
+ #arena.multiplayer.players4 .identity{padding-bottom:8px}
+ #arena.multiplayer.players4 .budget{padding:8px 0}
+ #arena.multiplayer.players4 .pitch{min-height:249px}
+ #arena.multiplayer.players4 .shirt{width:31px}
+ #arena.multiplayer.players4 .formation{margin-top:6px;height:26px}
 }
-@media(max-width:610px){#arena.multiplayer{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1130px){
+ nav,main{width:calc(100% - 40px)}
+ #arena{gap:13px;grid-template-columns:minmax(0,1fr) minmax(345px,1.32fr) minmax(0,1fr)}
+ .team{padding:13px}
+ .deck{padding:14px}
+ .duel .offers .customBid{padding-inline:8px}
+ .duel .offers .customBid .ico{display:none}
+}
+@media (max-width:860px){
+ nav,main{width:min(720px,calc(100% - 32px))}
+ nav{height:62px}
+ .top{flex-wrap:wrap;gap:11px;margin:20px 0 15px}
+ .top>div:first-child{flex:1 1 100%;justify-content:space-between}
+ .top .room{flex:1 1 100%;justify-content:flex-end}
+ #arena{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .lot{grid-area:1/1/2/3}
+ #arena.multiplayer .lot{width:100%}
+ .photo{min-height:190px}
+ .pitch{min-height:310px}
+ .shirt{width:37px}
+ .mobileMoney{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px;font-size:.8rem}
+ .tools{gap:7px}
+}
+@media (max-width:550px){
+ nav,main{width:calc(100% - 24px)}
+ nav{height:59px}
+ .brand{font-size:1.25rem}
+ .brand svg{width:31px;margin-right:7px}
+ .tools .plain span{display:none}
+ .tools .plain{padding:9px}
+ .tools .yellow{padding-inline:10px;font-size:.8rem;height:39px;gap:5px}
+ .tools .yellow .ico{width:15px;height:15px}
+ .top>div:first-child{gap:7px}
+ h1{font-size:1.4rem}
+ #role{font-size:.75rem;padding:5px 7px}
+ .room{gap:6px}
+ .top .room{justify-content:space-between}
+ .room .code span{display:none}
+ .room .code,#editBudget,.join{font-size:.78rem;height:35px;padding-inline:7px}
+ .room .code{gap:5px}
+ #editBudget .ico,.room .code .ico{width:14px}
+ #arena,#arena.multiplayer{grid-template-columns:minmax(0,1fr);gap:12px}
+ .lot,#arena.multiplayer .lot{grid-area:1/1/2/2}
+ .photo{min-height:175px}
+ .mystery{width:65px;height:65px;border-radius:23px;font-size:2.7rem}
+ .deck{padding:13px}
+ .hint,.covered{padding:9px 10px;gap:7px}
+ .hint p{font-size:.88rem}
+ .covered b{font-size:.77rem}
+ .pitch{min-height:345px}
+ .shirt{width:41px}
+ .team{padding:15px}
+ .duel .offers .pass{min-width:54px}
+ .duel .offers button{font-size:.81rem}
+ .duel .offers .customBid{padding-inline:7px}
+ .duel .offers .yellow{padding-inline:7px}
+ #bottom button{font-size:.77rem;gap:5px;padding-inline:4px}
+}
+@media (max-width:350px){
+ .room .code .ico,#editBudget .ico{display:none}
+ .duel .offers{flex-wrap:wrap}
+ .duel .offers .pass{flex:1 0 100%}
+}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style></head>
 <body>
-<header><nav><div class="brand"><svg viewBox="0 0 58 48" width="52" aria-hidden="true"><g fill="#ffdf37"><path d="M0 12H23L17 18H6ZM4 23H15L14 29H8ZM9 34H16L20 39H13Z"/><circle cx="35" cy="24" r="21"/></g><path fill="#131318" d="M27 21L36 15L44 21L41 31H30ZM30 6L37 9L44 6L36 4ZM16 22L23 18L24 10L18 15ZM22 38L23 30L16 27L19 35ZM32 43L37 37L44 40L39 44ZM54 30L49 24L52 16L55 23Z"/><path d="M36 7V16M20 16L30 22M21 34L31 29M38 28L39 40M41 23L51 21" stroke="#131318" stroke-width="2.4"/></svg>BLIND<span>XI</span></div>
-<div class="tools"><button data-act="help" class="plain" aria-label="How to play">~help~<span>How to play</span></button><button id="sound" class="square" data-act="sound" aria-label="Toggle sound"></button><button class="yellow" id="invite" data-act="invite">~invite~<span>Invite friends</span></button></div></nav></header>
+<header><nav><div class="brand"><svg viewBox="0 0 58 48" width="52" aria-hidden="true"><g fill="#c7f36c"><path d="M0 12H23L17 18H6ZM4 23H15L14 29H8ZM9 34H16L20 39H13Z"/><circle cx="35" cy="24" r="21"/></g><path fill="#101916" d="M27 21L36 15L44 21L41 31H30ZM30 6L37 9L44 6L36 4ZM16 22L23 18L24 10L18 15ZM22 38L23 30L16 27L19 35ZM32 43L37 37L44 40L39 44ZM54 30L49 24L52 16L55 23Z"/><path d="M36 7V16M20 16L30 22M21 34L31 29M38 28L39 40M41 23L51 21" stroke="#101916" stroke-width="2.4"/></svg>BLIND<span>XI</span></div>
+<div class="tools"><button data-act="help" class="plain" aria-label="How to play">~help~<span>How to play</span></button><button class="yellow" id="invite" data-act="invite">~invite~<span>Invite friends</span></button></div></nav></header>
 <main><div class="top"><div><h1>Auction room</h1><span id="role"></span></div><div class="room"><button id="editBudget" data-act="setBudget" hidden>~edit~ Edit budget</button><button data-act="join" class="plain join">Join room</button><button class="code" data-act="copy" title="Copy room code"><span>Room code</span><b id="code"></b>~copy~</button></div></div>
 <div id="arena"></div><div id="bottom"></div></main>
 <dialog id="modal"></dialog><div role="status" id="toast"></div>
@@ -488,8 +602,6 @@ function action(g,role,m){
 const paths={
 help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.4 1-2 1.1-2 2.6m0 3h.01"/>',
 invite:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1M19 7v7m-3.5-3.5h7"/>',
-sound:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8q3 4 0 8m3-11q6 7 0 14"/>',
-mute:'<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',
 copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16q-1 0-1-2V5q0-2 2-2h9q2 0 2 2"/>',
 gavel:'<path d="m9 5 4-4 10 10-4 4zm-4 6 4-4m5 5-10 10-3-3 10-10M12 21h10"/>',
 edit:'<path d="m4 16-1 5 5-1L21 7l-4-4zm10-10 4 4"/>',
@@ -504,10 +616,10 @@ cup:'<path d="M6 3h12v6Q18 16 12 16T6 9ZM6 5H2q0 8 5 7M18 5h4q0 8-5 7m-5 4v5m-5 
 pitch:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14M2 10h3v4H2m20-4h-3v4h3"/><circle cx="12" cy="12" r="3"/>',
 wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10V5l13-3v4m5 5h-5v4h5"/>'
 }
-function icon(k){return '<svg class="ico" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">'+paths[k]+'</svg>'}
+function icon(k){return '<svg class="ico" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">'+paths[k]+'</svg>'}
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function crest(i){
- return `<svg class="crest" viewBox="0 0 50 54" aria-hidden="true"><path d="M25 2 46 9 44 31Q42 42 25 51 8 42 6 31L4 9Z" fill="var(--team)" stroke="var(--team)" stroke-width="2"/><path d="M25 5 43 11 41 30Q39 40 25 47 11 40 9 30L7 11Z" fill="#151523"/><path fill="var(--team)" d="${i?'M10 14L25 22 40 14 36 22 25 29 14 22ZM14 25 25 32 36 25 32 34 25 40 18 34ZM21 15 25 10 29 15 25 18Z':'M29 8 13 29 23 28 20 42 37 20 27 21Z'}"/></svg>`
+ return `<svg class="crest" viewBox="0 0 50 54" aria-hidden="true"><path d="M25 2 46 9 44 31Q42 42 25 51 8 42 6 31L4 9Z" fill="var(--team)" stroke="var(--team)" stroke-width="2"/><path d="M25 5 43 11 41 30Q39 40 25 47 11 40 9 30L7 11Z" fill="#131d1b"/><path fill="var(--team)" d="${i?'M10 14L25 22 40 14 36 22 25 29 14 22ZM14 25 25 32 36 25 32 34 25 40 18 34ZM21 15 25 10 29 15 25 18Z':'M29 8 13 29 23 28 20 42 37 20 27 21Z'}"/></svg>`
 }
 function shirt(i,filled){
  return `<svg class="shirt" aria-hidden="true" viewBox="0 0 52 45"><path fill="url(#kit${i})" stroke="var(--team)" stroke-width=".9" stroke-linejoin="round" d="M18 3 10 6 2 17 11 23 14 19 13 42H39L38 19 41 23 50 17 42 6 34 3Q26 12 18 3Z"/><path d="M18 3Q26 15 34 3M5 14 13 20M39 20 47 14" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none"/><path d="M10 7 14 11 14 21 11 23 15 14ZM42 7 38 11 38 21 41 23 37 14Z" fill="#000" opacity=".25"/><path d="M14 38H38M21 10V37M31 10V37" stroke="#fff" stroke-width="3" opacity=".07"/><text x="26" y="31" text-anchor="middle" fill="white" font-family="Arial" font-size="${filled?14:18}" font-weight="900">${filled||'?'}</text></svg>`
@@ -517,20 +629,15 @@ function side(t,i){
   const j=roster.findIndex(x=>x.pos===pos),p=j<0?null:roster.splice(j,1)[0]
   return `<button class="slot s${k} ${p?'filled':''}" data-act="roster" data-i="${i}" title="${p?esc(p.name)+' · €'+p.price+'M':names[pos]}">${shirt(i,p?.rating)}<span>${p?esc(p.name.split(' ').at(-1)):pos}</span></button>`
  }).join('')
- return `<section class="team t${i}"><div class="identity">${crest(i)}<div><div class="teamname">${esc(t.name)}${ownsTeam(i)?`<button class="edit" aria-label="Rename ${esc(t.name)}" data-i="${i}" data-act="name">${icon('edit')}</button>`:''}</div><small>${icon('users')}${t.players.length} / 11 players</small></div></div>
+ return `<section class="team t${i}${state.duel&&!state.sold&&state.turn===i?' current':''}"><div class="identity">${crest(i)}<div><div class="teamname">${esc(t.name)}${ownsTeam(i)?`<button class="edit" aria-label="Rename ${esc(t.name)}" data-i="${i}" data-act="name">${icon('edit')}</button>`:''}</div><small>${t.players.length} / 11 signed</small></div></div>
  <div class="budget"><span>${icon('wallet')}Budget left</span><b>€${t.money}M</b></div>
  <div class="pitch"><svg class="lines" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.3"><defs><linearGradient id="kit${i}" x1=".18" x2=".7" y2="1"><stop stop-color="var(--light)"/><stop offset=".42" stop-color="var(--team)"/><stop offset="1" stop-color="var(--shade)"/></linearGradient></defs><path d="M0 200H300M66 0V63H234V0M110 0V24H190V0M66 400V337H234V400M110 400V376H190V400M115 63Q150 104 185 63M115 337Q150 296 185 337M0 14A14 14 0 0 0 14 0M286 0A14 14 0 0 0 300 14M0 386A14 14 0 0 1 14 400M286 400A14 14 0 0 1 300 386"/><circle cx="150" cy="200" r="44"/><circle cx="150" cy="200" r="2" fill="currentColor"/></svg>${positions}</div>
  <button class="formation" data-act="roster" data-i="${i}">${icon('pitch')} 4-3-3 <span>View squad</span></button></section>`
 }
 
 const $=s=>document.querySelector(s),modal=$('#modal')
-let sound=true,audioCtx,toastTimer,role=-1,state,code,online=false,connected=[false,false]
+let toastTimer,role=-1,state,code,online=false,connected=[false,false]
 function notice(msg){$('#toast').textContent=msg;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3200)}
-function beep(sold){
- if(!sound||!audioCtx)return
- ;(sold?[440,554,659]:[550]).forEach((f,i)=>{
- let a=audioCtx,o=a.createOscillator(),g=a.createGain(),t=a.currentTime+.1*i;o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.065,t);g.gain.exponentialRampToValueAtTime(.0001,t+.23);o.start(t);o.stop(t+.24)})
-}
 function customButton(i,disabled=false){
  return `<button class="customBid" data-act="custom" data-i="${i}" aria-label="Custom bid for ${esc(state.teams[i].name)}" ${disabled?'disabled':''}>${icon('edit')}Custom bid</button>`
 }
@@ -597,7 +704,7 @@ function center(){
  return `<section class="lot"><div class="photo ${sold?'revealed':''}"><span class="number">LOT ${String(lot).padStart(2,'0')} <em>/ ${teams.length*layout.length}</em></span>
  ${host&&!sold&&!state.duel?`<button class="skip" data-act="skip" ${bid?'disabled':''} title="Draw a different player in this position">Skip ${icon('next')}</button>`:''}
  ${sold?`<div class="reveal"><label>SOLD · ${win.rating} OVR</label><strong>${esc(win.name)}</strong></div>`:'<div class="mystery">?</div>'}
- <div class="position">${names[pos]}</div></div>
+ <div class="position">${names[pos]}</div><div class="lotProgress" aria-hidden="true"><span style="width:${100*(lot-1+Number(sold))/(teams.length*layout.length)}%"></span></div></div>
  <div class="deck">${done?result:clues(hints,host||state.duel)}
  <div class="value"><div><label>${sold?'Sold to '+esc(teams[lead].name):bid?'Current bid':'Opening bid'}</label><strong>€${bid||1}M</strong>${bid&&!sold?`<span class="t${lead}">${esc(teams[lead].name)} leads</span>`:''}</div></div>
  ${!sold?`<div class="mobileMoney">${teams.map((t,i)=>'<span class="t'+i+'">'+esc(t.name)+' · €'+t.money+'M</span>').join('')}</div>`:''}
@@ -606,12 +713,10 @@ function center(){
  </div></section>`
 }
 function render(s){
- if(state&&s.rev>state.rev&&(s.sold!==state.sold||s.bid>state.bid))beep(s.sold)
  state=s
  $('#editBudget').hidden=role!==-1||s.started
  $('#code').textContent=code
  $('#invite').hidden=false
- $('#sound').innerHTML=icon(sound?'sound':'mute')
  $('#role').innerHTML=role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
  $('#invite').innerHTML=icon(role<0?'invite':'close')+(role<0?(s.duel&&!s.started&&!s.linked?'Host / invite':s.teams.length===2&&s.duel?'Invite friend':'Invite friends'):'Leave room')
  $('.join').hidden=role!==-1
@@ -661,7 +766,6 @@ async function copy(v){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(!b)return
- try{audioCtx??=new AudioContext();audioCtx.resume()}catch{}
  let a=b.dataset.act,i=Number(b.dataset.i)
  switch(a){
  case 'custom':editMoney(false,i);break
@@ -681,7 +785,6 @@ document.addEventListener('click',e=>{
  <p><b>Bidding.</b> Raise by €1M or tap Custom bid and enter the full price in millions. Enter 15 to bid €15M. Each other open spot needs €1M in reserve.</p>
  <p><b>Auctioneer controls.</b> Skip draws another player before bidding. Undo takes back a bid or reverses the latest sale before the next lot. Sell player locks the price and reveals the signing.</p>
  <p><b>Highest XI total wins.</b> Ratings are our estimates of peak ability. Equal totals mean a draw. Tap any shirt to see a squad.</p>`);break
- case 'sound':sound=!sound;$('#sound').innerHTML=icon(sound?'sound':'mute');if(sound)beep(false);notice(sound?'Sound on':'Sound off');break
  case 'name':rename(i);break
  case 'history':list();break
  case 'roster':list(i);break
