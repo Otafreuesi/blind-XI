@@ -1,11 +1,6 @@
 const $=s=>document.querySelector(s),modal=$('#modal')
-let sound=true,audioCtx,toastTimer,role=-1,state,code,online=false,connected=[false,false]
+let toastTimer,role=-1,state,code,online=false,connected=[false,false]
 function notice(msg){$('#toast').textContent=msg;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3200)}
-function beep(sold){
- if(!sound||!audioCtx)return
- ;(sold?[440,554,659]:[550]).forEach((f,i)=>{
- let a=audioCtx,o=a.createOscillator(),g=a.createGain(),t=a.currentTime+.1*i;o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.065,t);g.gain.exponentialRampToValueAtTime(.0001,t+.23);o.start(t);o.stop(t+.24)})
-}
 function customButton(i,disabled=false){
  return `<button class="customBid" data-act="custom" data-i="${i}" aria-label="Custom bid for ${esc(state.teams[i].name)}" ${disabled?'disabled':''}>${icon('edit')}Custom bid</button>`
 }
@@ -72,7 +67,7 @@ function center(){
  return `<section class="lot"><div class="photo ${sold?'revealed':''}"><span class="number">LOT ${String(lot).padStart(2,'0')} <em>/ ${teams.length*layout.length}</em></span>
  ${host&&!sold&&!state.duel?`<button class="skip" data-act="skip" ${bid?'disabled':''} title="Draw a different player in this position">Skip ${icon('next')}</button>`:''}
  ${sold?`<div class="reveal"><label>SOLD · ${win.rating} OVR</label><strong>${esc(win.name)}</strong></div>`:'<div class="mystery">?</div>'}
- <div class="position">${names[pos]}</div></div>
+ <div class="position">${names[pos]}</div><div class="lotProgress" aria-hidden="true"><span style="width:${100*(lot-1+Number(sold))/(teams.length*layout.length)}%"></span></div></div>
  <div class="deck">${done?result:clues(hints,host||state.duel)}
  <div class="value"><div><label>${sold?'Sold to '+esc(teams[lead].name):bid?'Current bid':'Opening bid'}</label><strong>€${bid||1}M</strong>${bid&&!sold?`<span class="t${lead}">${esc(teams[lead].name)} leads</span>`:''}</div></div>
  ${!sold?`<div class="mobileMoney">${teams.map((t,i)=>'<span class="t'+i+'">'+esc(t.name)+' · €'+t.money+'M</span>').join('')}</div>`:''}
@@ -81,12 +76,10 @@ function center(){
  </div></section>`
 }
 function render(s){
- if(state&&s.rev>state.rev&&(s.sold!==state.sold||s.bid>state.bid))beep(s.sold)
  state=s
  $('#editBudget').hidden=role!==-1||s.started
  $('#code').textContent=code
  $('#invite').hidden=false
- $('#sound').innerHTML=icon(sound?'sound':'mute')
  $('#role').innerHTML=role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
  $('#invite').innerHTML=icon(role<0?'invite':'close')+(role<0?(s.duel&&!s.started&&!s.linked?'Host / invite':s.teams.length===2&&s.duel?'Invite friend':'Invite friends'):'Leave room')
  $('.join').hidden=role!==-1
@@ -136,7 +129,6 @@ async function copy(v){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(!b)return
- try{audioCtx??=new AudioContext();audioCtx.resume()}catch{}
  let a=b.dataset.act,i=Number(b.dataset.i)
  switch(a){
  case 'custom':editMoney(false,i);break
@@ -156,7 +148,6 @@ document.addEventListener('click',e=>{
  <p><b>Bidding.</b> Raise by €1M or tap Custom bid and enter the full price in millions. Enter 15 to bid €15M. Each other open spot needs €1M in reserve.</p>
  <p><b>Auctioneer controls.</b> Skip draws another player before bidding. Undo takes back a bid or reverses the latest sale before the next lot. Sell player locks the price and reveals the signing.</p>
  <p><b>Highest XI total wins.</b> Ratings are our estimates of peak ability. Equal totals mean a draw. Tap any shirt to see a squad.</p>`);break
- case 'sound':sound=!sound;$('#sound').innerHTML=icon(sound?'sound':'mute');if(sound)beep(false);notice(sound?'Sound on':'Sound off');break
  case 'name':rename(i);break
  case 'history':list();break
  case 'roster':list(i);break

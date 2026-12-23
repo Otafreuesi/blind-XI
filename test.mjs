@@ -104,6 +104,7 @@ function page(){
 }
 let p=page()
 assert.equal(p.run("state.duel"),true)
+assert.ok(!html.includes('id="sound"')&&!html.includes('AudioContext'))
 await p.run("send('mode')")
 assert.equal(p.nodes['#arena'].innerHTML.match(/class="shirt"/g).length,22)
 assert.ok(p.nodes['#arena'].innerHTML.includes('Hint 1 · Hard'))
@@ -113,7 +114,7 @@ assert.ok(p.nodes['#arena'].innerHTML.includes('data-act="hint"'))
 await p.run("send('hint')")
 await p.run("send('hint')")
 assert.ok(!p.nodes['#arena'].innerHTML.includes('data-act="hint"'))
-for(let a of ['help','roster','history','sound','name','reset']){
+for(let a of ['help','roster','history','name','reset']){
  if(a==='name')continue
  p.handlers.click({target:{closest(){return {dataset:{act:a,i:'0'}}}}})
 }

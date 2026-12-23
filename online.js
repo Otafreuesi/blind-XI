@@ -7,7 +7,6 @@ let home=stored('home',7),taken=[false,false],clock,busy=false,session=0,loading
 const target=new URLSearchParams(location.search).get('room')?.toUpperCase()
 const link=c=>location.origin+location.pathname+'?room='+c
 document.querySelectorAll('nav,.top').forEach(el=>el.innerHTML=el.innerHTML.replace(/~(\w+)~/g,(_,k)=>icon(k)))
-$('#sound').innerHTML=icon('sound')
 $('#arena').innerHTML='<p class="loading">Opening the auction…</p>'
 $('#invite').disabled=true
 $('.code').disabled=true
